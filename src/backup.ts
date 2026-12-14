@@ -22,7 +22,19 @@ const review = z.object({
   method: text,
   cube: text,
 });
+const span = z.object({ start: positive, end: positive });
 const solve = z.object({
+  videoReview: z
+    .object({
+      duration: positive,
+      samples: positive,
+      coverage: positive.max(1),
+      firstActivity: positive.nullable(),
+      lastActivity: positive.nullable(),
+      pauses: z.array(span),
+      gaps: z.array(span),
+    })
+    .optional(),
   at: positive,
   ms: z.number().positive(),
   penalty: z.enum(["OK", "DNF", "+2"]),

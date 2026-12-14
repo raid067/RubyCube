@@ -1,0 +1,4 @@
+RubyCube uses Google's MediaPipe Hand Landmarker, float16 model version 1.
+Model source: https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+Model details: https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker
+MediaPipe source and license: https://github.com/google-ai-edge/mediapipe/blob/master/LICENSE

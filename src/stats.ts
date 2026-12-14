@@ -1,4 +1,5 @@
 export type Solve = {
+  videoReview?: import("./videoMetrics").VideoReview;
   review?: import("./report").Review;
   name?: string;
   tags?: string;

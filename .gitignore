@@ -15,3 +15,4 @@ test-results/
 .firebase/
 *-debug*.log
 .firebaserc
+public/vision-wasm/

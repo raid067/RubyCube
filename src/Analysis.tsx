@@ -1,3 +1,5 @@
+import { takeRecording } from "./recordedClip";
+import { AIVideoReview } from "./AIVideoReview";
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { clock, value, type Solve } from "./stats";
@@ -41,7 +43,10 @@ function ReviewForm({ s }: { s: Solve }) {
     [saved, flag] = useState(false);
   const h = useStudio((t) => t.history);
   const report = analyze(s, old);
-  const [url, set] = useState(""),
+  const [url, set] = useState(() => {
+      const blob = takeRecording(s.at);
+      return blob ? URL.createObjectURL(blob) : "";
+    }),
     [result, hint] = useState(""),
     [running, run] = useState(false);
   const player = useRef<HTMLVideoElement>(null),
@@ -217,7 +222,7 @@ function ReviewForm({ s }: { s: Solve }) {
         )}
       </section>
       <section className="stack">
-        <h2>Review video locally</h2>
+        <h2>Video review</h2>
         <small>
           Choose a clip starting at the first turn. Motion analysis plays the
           video once and estimates still periods. Hand motion and camera shake
@@ -225,6 +230,7 @@ function ReviewForm({ s }: { s: Solve }) {
         </small>
         <input
           type="file"
+          aria-label="Solve video"
           disabled={running}
           accept="video/webm,video/mp4"
           onChange={(e) => {
@@ -262,6 +268,17 @@ function ReviewForm({ s }: { s: Solve }) {
           </>
         )}
         <div role="status">{result}</div>
+        <AIVideoReview
+          key={url}
+          solve={s}
+          url={url}
+          seek={(seconds) => {
+            if (player.current) {
+              player.current.pause();
+              player.current.currentTime = seconds;
+            }
+          }}
+        />
         <h2>Manual annotations</h2>
         <small>Scramble · {s.sequence}</small>
         <div className="stack" onChange={() => flag(false)}>

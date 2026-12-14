@@ -1,3 +1,4 @@
+import { passRecording } from "./recordedClip";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useStudio, update } from "./store";
@@ -15,6 +16,7 @@ export function Record() {
     [notes, note] = useState(""),
     [tags, tag] = useState(""),
     [error, warn] = useState("");
+  const clipBlob = useRef<Blob | undefined>(undefined);
   const el = useRef<HTMLVideoElement>(null),
     rec = useRef<MediaRecorder | null>(null),
     base = useRef(0),
@@ -112,12 +114,11 @@ export function Record() {
             warn(
               "No playable clip received. Try a longer recording under 150 MB. You can still save the timer result.",
             );
-          else
-            url(
-              URL.createObjectURL(
-                new Blob(chunks, { type: recorder.mimeType }),
-              ),
-            );
+          else {
+            const recording = new Blob(chunks, { type: recorder.mimeType });
+            clipBlob.current = recording;
+            url(URL.createObjectURL(recording));
+          }
           if (failed) time(base.current + performance.now() - since.current);
           release();
           set("review");
@@ -156,17 +157,20 @@ export function Record() {
     } else set("review");
   }
   function clear() {
+    clipBlob.current = undefined;
     url("");
     set("ready");
     time(0);
     warn("");
   }
   function save() {
+    const at = Date.now();
+    if (clipBlob.current) passRecording(at, clipBlob.current);
     const { history } = useStudio.getState();
     update({
       history: [
         {
-          at: Date.now(),
+          at,
           ms: Math.max(1, Math.round(ms)),
           sequence,
           penalty: "OK",
@@ -229,8 +233,9 @@ export function Record() {
           </div>
           <p>
             Short clips may finish before the camera encoder is ready. Only
-            record with everyone's consent. Clips stay in memory until you leave
-            this page. Export before saving the time. No uploads.
+            record with everyone's consent. Your clip carries into Analysis and
+            stays in memory until you leave the review. Download it to keep a
+            copy.
           </p>
           <button className="primary" onClick={start}>
             {camera ? "Allow and start recording" : "Start timer only"}
@@ -276,7 +281,14 @@ export function Record() {
               >
                 Export video
               </a>
-              <button onClick={() => url("")}>Delete clip</button>
+              <button
+                onClick={() => {
+                  clipBlob.current = undefined;
+                  url("");
+                }}
+              >
+                Delete clip
+              </button>
             </>
           )}
           <div className="row">

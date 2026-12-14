@@ -7,3 +7,8 @@
 !vendor/**
 !src/
 !src/**
+!scripts/
+!scripts/vision-assets.mjs
+!public/
+!public/**
+public/vision-wasm/

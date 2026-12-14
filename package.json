@@ -7,12 +7,15 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "e2e": "node scripts/e2e.mjs",
-    "cases": "node scripts/cases.mjs"
+    "cases": "node scripts/cases.mjs",
+    "prebuild": "node scripts/vision-assets.mjs",
+    "predev": "node scripts/vision-assets.mjs"
   },
   "keywords": [],
   "author": "",
   "type": "module",
   "dependencies": {
+    "@mediapipe/tasks-vision": "1.4.0",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.3",
