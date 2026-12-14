@@ -163,7 +163,7 @@ export function Record() {
       ],
       sequence: scramble(),
     });
-    navigate("/progress");
+    navigate("/analysis");
   }
   return (
     <section>

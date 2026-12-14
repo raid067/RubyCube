@@ -1,4 +1,5 @@
 export type Solve = {
+  review?: import("./report").Review;
   name?: string;
   tags?: string;
   notes?: string;

@@ -1,3 +1,4 @@
+import { Analysis } from "./Analysis";
 import { Record as Recorder } from "./Record";
 import { Scan } from "./Scan";
 import { Solve as SolvePage } from "./Solve";
@@ -328,8 +329,8 @@ function App() {
         <nav>
           {pages.map(([name, Icon], j) => (
             <div key={name}>
-              {j === 7 && <small>Coming later</small>}
-              {j >= 7 && j < 10 ? (
+              {j === 8 && <small>Coming later</small>}
+              {j >= 8 && j < 10 ? (
                 <span>
                   <Icon />
                   {name}
@@ -374,6 +375,7 @@ function App() {
             <SolvePage />,
             <Scan />,
             <Recorder />,
+            <Analysis />,
           ][i] ?? <Preferences />}
         </motion.div>
       </main>
