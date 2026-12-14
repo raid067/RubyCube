@@ -1,0 +1,37 @@
+{
+  "name": "rubycube",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "vitest run",
+    "dev": "vite",
+    "build": "tsc && vite build"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "framer-motion": "^15.0.2",
+    "jsdom": "^31.3.0",
+    "lucide-react": "^1.91.0",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "tailwindcss": "^4.3.5",
+    "three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2",
+    "zustand": "^5.1.0"
+  }
+}

@@ -1,0 +1,44 @@
+import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
+import { scramble } from "./cube";
+import type { Solve } from "./stats";
+type State = {
+  sequence: string;
+  history: Solve[];
+  blue: boolean;
+  inspection: boolean;
+};
+export const useStudio = create<State>()(
+  persist(
+    () => ({
+      sequence: scramble(),
+      history: [] as Solve[],
+      blue: false as boolean,
+      inspection: false as boolean,
+    }),
+    {
+      name: "rubycube-v1",
+      storage: createJSONStorage(() => ({
+        getItem(k) {
+          try {
+            return localStorage.getItem(k);
+          } catch {
+            return null;
+          }
+        },
+        setItem(k, v) {
+          try {
+            localStorage.setItem(k, v);
+          } catch {
+            document.getElementById("warning")!.textContent =
+              "Device storage unavailable. Changes may be lost on reload.";
+          }
+        },
+        removeItem(k) {
+          localStorage.removeItem(k);
+        },
+      })),
+    },
+  ),
+);
+export const update = useStudio.setState;

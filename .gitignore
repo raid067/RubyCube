@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env*
+*.db*
+*.zip
+__pycache__/
+.pytest_cache/
+.venv/
+*.webm
+*.mp4
+coverage/
+playwright-report/
+test-results/
