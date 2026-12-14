@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 import WorkerClass from "./worker?worker&inline";
 import { useStudio } from "./store";
@@ -144,6 +144,9 @@ export function Guide({
   solution: string;
   edit: () => void;
 }) {
+  const navigate = useNavigate();
+  const [start, stamp] = useState<number | null>(null),
+    [duration, finish] = useState(0);
   const moves = parse(solution),
     total = moves.length;
   const [index, jump] = useState(0),
@@ -159,6 +162,14 @@ export function Guide({
   function go(to: number, auto = false) {
     if (!auto || to === total) play(false);
     turn(to === index + 1 ? next : to === index - 1 ? invert(moves[to]) : "");
+    if (start !== null) {
+      if (to === total)
+        finish(Math.max(1, Math.round(performance.now() - start)));
+      else if (to !== index + 1 || auto) {
+        stamp(null);
+        finish(0);
+      }
+    }
     jump(to);
   }
   useEffect(() => {
@@ -254,6 +265,55 @@ export function Guide({
             </>
           ) : (
             <h2 className="my-5">Cube solved</h2>
+          )}
+          {total > 0 && index === 0 && !playing && start === null && (
+            <button onClick={() => stamp(performance.now())}>
+              Time guided solve
+            </button>
+          )}
+          {start !== null && next && (
+            <p role="status">
+              Timing · Confirm each physical turn with Next. Jumping or autoplay
+              cancels timing.
+            </p>
+          )}
+          {start !== null && !next && duration > 0 && (
+            <>
+              <p>
+                {(duration / 1000).toFixed(2)} s · Save only if you followed the
+                guide.
+              </p>
+              <button
+                onClick={() => {
+                  const h = useStudio.getState().history;
+                  useStudio.setState({
+                    history: [
+                      {
+                        at: Date.now(),
+                        ms: duration,
+                        sequence: invert(solution),
+                        source: "guided",
+                        name: "Guided solve",
+                        penalty: "OK",
+                        review: {
+                          moves: solution,
+                          session: "Guided",
+                          method: "Two-phase",
+                          cube: "3×3",
+                          pauses: [],
+                          ends: [],
+                          events: "",
+                        },
+                      },
+                      ...h,
+                    ],
+                  });
+                  navigate("/analysis");
+                }}
+              >
+                Save guided time
+              </button>
+            </>
           )}
           <progress max={total || 1} value={total ? index : 1} />
           <div className="flex flex-wrap gap-2 my-5">

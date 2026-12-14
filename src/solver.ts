@@ -1,6 +1,6 @@
 import Cube from "../vendor/solve.js";
-import { validate, verify } from "./validation";
-import { isSolved } from "./cube";
+import { validate, verify } from "./validation.ts";
+import { isSolved } from "./cube.ts";
 let initialized = false;
 export function solve(state: string) {
   const { normalized } = validate(state);

@@ -1,9 +1,19 @@
+import { empty } from "./report";
 import { useEffect, useRef, useState } from "react";
 import { clock, value, type Solve } from "./stats";
 import { useStudio, update } from "./store";
 import { scramble } from "./cube";
 export function Timer() {
-  const { history, sequence, inspection } = useStudio();
+  const { history, sequence, inspection, session = "Default" } = useStudio();
+  const [tags, tag] = useState(""),
+    [notes, note] = useState("");
+  const sessionTimes = history
+    .filter((s) => (s.review?.session || "Default") === (session || "Default"))
+    .map(value)
+    .filter(Number.isFinite);
+  const mean = sessionTimes.length
+    ? sessionTimes.reduce((a, b) => a + b) / sessionTimes.length
+    : undefined;
   const [phase, set] = useState<
     "ready" | "hold" | "armed" | "running" | "inspection" | "saved"
   >("ready");
@@ -14,11 +24,27 @@ export function Timer() {
     penalty = useRef<Solve["penalty"]>("OK");
   function save(ms: number, p: Solve["penalty"]) {
     update({
-      history: [{ ms, at: Date.now(), sequence, penalty: p }, ...history],
+      history: [
+        {
+          ms,
+          at: Date.now(),
+          sequence,
+          penalty: p,
+          tags,
+          notes,
+          review: {
+            ...empty,
+            session: session || "Default",
+            method: "Unspecified",
+          },
+        },
+        ...history,
+      ],
       sequence: scramble(),
     });
     inspect.current = null;
     tick(0);
+    note("");
     set("saved");
   }
   useEffect(() => {
@@ -165,6 +191,43 @@ export function Timer() {
             <button>Log time</button>
           </form>
         </div>
+      )}
+      {(phase === "ready" || phase === "saved") && (
+        <details className="mt-5">
+          <summary>
+            Session · {session || "Default"} · {sessionTimes.length} completed ·
+            Mean {clock(mean)}
+          </summary>
+          <div className="stack">
+            <label>
+              Session name
+              <input
+                className="w-full"
+                maxLength={64}
+                value={session}
+                onChange={(e) => update({ session: e.target.value })}
+              />
+            </label>
+            <label>
+              Tags
+              <input
+                className="w-full"
+                maxLength={120}
+                value={tags}
+                onChange={(e) => tag(e.target.value)}
+              />
+            </label>
+            <label>
+              Notes for the next solve
+              <input
+                className="w-full"
+                maxLength={500}
+                value={notes}
+                onChange={(e) => note(e.target.value)}
+              />
+            </label>
+          </div>
+        </details>
       )}
     </section>
   );

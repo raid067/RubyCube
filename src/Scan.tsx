@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { faces } from "./cube";
 import { palette, Viewer } from "./Viewer";
 import { validate } from "./validation";
-import { colors, sample, type Point } from "./vision";
+import { colors, sample, locate, type Point } from "./vision";
 import { update } from "./store";
 const guide: Point[] = [
   [48, 48],
@@ -114,7 +114,13 @@ export function Scan() {
       );
     mark([]);
     freeze(true);
-    read(guide);
+    const candidate = locate(
+      canvas.current!.getContext("2d")!.getImageData(0, 0, 480, 480),
+    );
+    mark(candidate || []);
+    read(candidate || guide);
+    if (!candidate)
+      tell((m) => "Grid uncertain. Tap four corners or check manually. " + m);
   }
   function confirmCube() {
     try {

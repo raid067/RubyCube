@@ -1,0 +1,9 @@
+*
+!package*.json
+!index.html
+!vite.config.ts
+!tsconfig.json
+!vendor/
+!vendor/**
+!src/
+!src/**

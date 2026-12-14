@@ -19,6 +19,7 @@ export function Record() {
     rec = useRef<MediaRecorder | null>(null),
     base = useRef(0),
     since = useRef(0);
+  const [bytes, sizeHint] = useState(0);
   const extension = useRef(".webm");
   const sequence = useStudio((s) => s.sequence),
     navigate = useNavigate();
@@ -55,6 +56,7 @@ export function Record() {
   async function start() {
     warn("");
     set("waiting");
+    sizeHint(0);
     base.current = 0;
     time(0);
     let media: MediaStream | undefined;
@@ -69,8 +71,21 @@ export function Record() {
           return;
         }
         el.current.srcObject = media;
+        el.current.muted = true;
+        el.current
+          .play()
+          .catch(() => warn("Preview paused. Tap the video to resume."));
         const recorder = new MediaRecorder(media, {
-          videoBitsPerSecond: 2500000,
+          mimeType: [
+            "video/webm;codecs=vp8,opus",
+            "video/webm;codecs=vp8",
+            "video/mp4",
+          ].find(
+            (type) =>
+              MediaRecorder.isTypeSupported(type) &&
+              (!type.includes("opus") || mic),
+          ),
+          videoBitsPerSecond: 1800000,
         });
         rec.current = recorder;
         const chunks: Blob[] = [];
@@ -78,6 +93,7 @@ export function Record() {
           failed = false;
         recorder.ondataavailable = (e) => {
           size += e.data.size;
+          sizeHint(size);
           if (size > 150 * 1024 * 1024) {
             failed = true;
             if (recorder.state !== "inactive") recorder.stop();
@@ -94,7 +110,7 @@ export function Record() {
             : ".webm";
           if (failed || !chunks.length)
             warn(
-              "Clip unavailable or over 150 MB. You can still save the timer result.",
+              "No playable clip received. Try a longer recording under 150 MB. You can still save the timer result.",
             );
           else
             url(
@@ -106,7 +122,7 @@ export function Record() {
           release();
           set("review");
         };
-        recorder.start(1000);
+        recorder.start(500);
       }
       since.current = performance.now();
       set("recording");
@@ -177,9 +193,17 @@ export function Record() {
         autoPlay
         muted
         playsInline
+        onClick={() => el.current?.play()}
         hidden={!active || !camera}
       />
       {clip && <video className="preview" controls src={clip} playsInline />}
+      {active && camera && (
+        <small>
+          {bytes > 0
+            ? Math.ceil(bytes / 1024) + " KB captured"
+            : "Waiting for first encoded frame…"}
+        </small>
+      )}
       <h1 className="my-6">{clock(ms)} s</h1>
       {phase === "ready" && (
         <>
@@ -204,8 +228,9 @@ export function Record() {
             )}
           </div>
           <p>
-            Only record with everyone's consent. Clips stay in memory until you
-            leave this page. Export before saving the time. No uploads.
+            Short clips may finish before the camera encoder is ready. Only
+            record with everyone's consent. Clips stay in memory until you leave
+            this page. Export before saving the time. No uploads.
           </p>
           <button className="primary" onClick={start}>
             {camera ? "Allow and start recording" : "Start timer only"}

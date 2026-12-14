@@ -60,3 +60,6 @@ def remove(solve_id: int):
             raise HTTPException(404, "Solve not found")
         db.delete(row)
         db.commit()
+
+from resources import router
+app.include_router(router)

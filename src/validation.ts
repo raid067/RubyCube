@@ -1,4 +1,4 @@
-import { slots, faces, solved, apply, isSolved, format } from "./cube";
+import { slots, faces, solved, apply, isSolved, format } from "./cube.ts";
 const centers = (s: string) =>
   Array.from(faces, (_, i) => s[9 * i + 4]).join("");
 const orientations = new Set<string>();
@@ -76,9 +76,7 @@ export function validate(state: string) {
   for (const f of faces)
     if (state.split(f).length !== 10)
       throw Error(
-        "Expected nine " +
-          f +
-          " stickers. Check the highlighted color in your entry.",
+        "Expected nine " + f + " stickers. Check this color in your entry.",
       );
   const normalized = Array.from(state, (f) => faces[c.indexOf(f)]).join("");
   const corners = decode(normalized, 3),

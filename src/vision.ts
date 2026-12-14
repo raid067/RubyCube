@@ -80,3 +80,57 @@ export function sample(image: ImageData, points: Point[]) {
     return result;
   });
 }
+
+// Estimate four borders near the guide by fitting high-contrast scan lines.
+// Require two internal grid separators per axis before accepting a candidate.
+export function locate(image: ImageData): Point[] | null {
+  const score = (axis: number, a: number, b: number) => {
+    let sum = 0;
+    for (let t = 78; t <= 402; t += 6) {
+      const line = Math.round(a + ((b - a) * (t - 48)) / 384);
+      const index = 4 * (axis ? t * 480 + line : line * 480 + t),
+        step = (axis ? 1 : 480) * 12;
+      let contrast = 0;
+      for (let c = 0; c < 3; c++)
+        contrast = Math.max(
+          contrast,
+          Math.abs(image.data[index - step + c] - image.data[index + step + c]),
+        );
+      sum += Math.min(contrast, 100);
+    }
+    return sum / 55;
+  };
+  const borders: number[][] = [];
+  for (const axis of [0, 1]) {
+    for (const k of [176, 304]) {
+      let grid = 0;
+      for (let d = -35; d <= 35; d += 3)
+        grid = Math.max(grid, score(axis, k + d, k + d));
+      if (grid < 16) return null;
+    }
+    for (const base of [48, 432]) {
+      let best = 24,
+        line: number[] = [];
+      for (let a = base - 40; a <= base + 40; a += 4)
+        for (let b = base - 40; b <= base + 40; b += 4) {
+          const strength =
+            score(axis, a, b) - 0.1 * (Math.abs(a - base) + Math.abs(b - base));
+          if (strength > best) {
+            line = [a, b];
+            best = strength;
+          }
+        }
+      if (!line.length) return null;
+      borders.push(line);
+    }
+  }
+  const intersect = (i: number, j: number): Point => {
+    const [a, b] = borders[i],
+      [c, d] = borders[j],
+      m = (b - a) / 384,
+      n = (d - c) / 384;
+    const x = (c + n * (a - 48 - 48 * m)) / (1 - n * m);
+    return [x, a + (x - 48) * m];
+  };
+  return [intersect(0, 2), intersect(0, 3), intersect(1, 3), intersect(1, 2)];
+}

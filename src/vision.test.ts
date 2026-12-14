@@ -43,3 +43,19 @@ test("projective grid extraction", () => {
     ]),
   ).toThrow();
 });
+import { locate } from "./vision";
+test("detect borders and reject blank captures", () => {
+  const image = {
+    width: 480,
+    height: 480,
+    data: new Uint8ClampedArray(480 * 480 * 4),
+  } as ImageData;
+  expect(locate(image)).toBeNull();
+  for (let i = 48; i < 432; i++)
+    for (let j = 48; j < 432; j++)
+      if ((i - 48) % 128 > 7 && (j - 48) % 128 > 7)
+        image.data[4 * (480 * i + j)] = 255;
+  const result = locate(image);
+  expect(result?.length).toBe(4);
+  expect(result![0][0]).toBeLessThan(70);
+});

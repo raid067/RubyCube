@@ -1,55 +1,75 @@
-# RubyCube · Phase 2
+# RubyCube
 
-Open dist/index.html directly in a modern browser for offline practice. For stable browser storage use a consistent local web address. Browsers can restrict storage for file URLs. Export solves in Settings before clearing storage or changing origins.
+A local-first 3×3 practice studio with a guided scanner, verified two-phase solver, timed solves, video review, lessons and drills. Version 0.7 is a development build. The browser app works independently of the optional API.
 
-## Frontend
+## Start here
 
-From the project directory with Node 24 and npm installed, run
+Use Node.js 24 and npm. From the repository root, run
 
-```
+```sh
 npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. Run `npm test` for Vitest and React Testing Library. Run `npm run build` for strict TypeScript checking and the standalone HTML build.
+Open the local address printed by Vite. For a standalone build run `npm run build` and open `dist/index.html`. The page bundles the solver worker and 3D renderer. Prefer localhost or HTTPS for camera, microphone, clipboard and consistent storage. File URL storage varies by browser.
 
-- Home shows the current random 20-turn practice scramble, daily goal of five, statistics and recent results. Scrambles are random moves, not competition random states.
-- Cube lab accepts space-separated URFDLB, MES, xyz, lowercase wide turns or Rw-style notation with optional prime or 2. Simplify combines adjacent identical turn types. Invert reverses the sequence. Use in timer commits edits.
-- Facelets use URFDLB order with each face read row by row from outside. White up, green front and red right are the initial orientation. Net letters indicate positions. Rotations cost zero, slices count as two outer turns, wide moves as one, and QTM doubles the cost of half turns.
-- Timer starts on release after a 320 ms hold. Use Space with focus outside form controls or touch the large time. With inspection enabled tap once first. Starting after 15 seconds adds two seconds and after 17 marks DNF. Tap or press again to stop and save. Leaving the timer page abandons an active run.
-- Expand a result to correct penalties or delete it. Averages trim one fastest and slowest result for 5 and 12. DNF sorts last. Progress includes all local results. No video, accounts or automatic network sync.
+For a containerized static frontend run `docker build -t rubycube .` and `docker run --rm -p 127.0.0.1:8080:80 rubycube`. Visit http://localhost:8080. The container does not start the Python API. Terminate TLS before using camera features on another device.
 
-## Optional backend
+## First solve
 
-Use Python 3.12 in a virtual environment. Run from this directory.
+1. Choose **Scan cube** to enter stickers by hand or enable the camera. Put the indicated center at the front and the indicated edge at the top. Fit the face in the guide and capture it. If needed, mark the outside corners clockwise from the top left. Select a color and tap any mistaken sticker. Review all faces, including high-confidence estimates.
+2. Choose **Confirm cube and validate**. The validator checks center orientation, counts, piece identity, orientation sums and parity. Only a confirmed legal state is kept. To skip scanning, choose **Cube lab**, enter a scramble and select **Solve this scramble**.
+3. In **Solve**, press **Solve cube**. The worker builds search tables locally. Each returned sequence must solve the original state when replayed by the independent sticker engine. Cancel stops the worker. Solutions can be longer than necessary.
+4. Orbit the cube by dragging. Pinch or scroll to zoom. Use **2D net** for a flat view. Read each turn while facing its center. For physical practice choose **Time guided solve**, confirm each turn with **Next**, then save the guided time. Automatic playback and skipping cancel the manual timer. The saved setup is the inverse of the guide in the normalized center frame.
 
-```
+## Practice tools
+
+- **Cube lab** accepts space-separated URFDLB, MES, xyz, lowercase wide turns and Rw-style aliases. Use a prime to reverse or 2 for half turns. HTM ignores rotations, counts slices as two turns and wide moves as one. QTM doubles the cost of half turns. Facelets use URFDLB order. Read each face row by row with white up, green front and red right in the default orientation.
+- **Timer** starts on release after a 320 ms hold. Touch the timer or use Space outside other controls. Inspection starts on the first tap. Starting after 15 seconds adds two seconds and after 17 gives DNF. Stop with another press. Expand a result to change penalties. Random 20-turn scrambles are for practice. Averages trim the fastest and slowest 5% rounded up, with DNFs sorted last.
+- **Record** offers timer only, camera, and optional microphone. Pause excludes elapsed time. Record with consent. Export the video before saving metadata or leaving the page. Clips live in memory, capped at 150 MiB. Short captures may not produce a playable frame. Recording is not backed up to the cloud.
+- **Analysis** reads a local WebM or MP4 starting at the first move. The low-motion estimator uses sampled changes in the green channel. It does not identify turns. Confirm ranges manually in seconds, for example `2.1-2.8 7-8`. Add executed moves and cumulative cross, F2L and OLL end times. TPS uses raw execution seconds. Replay indicates whether a transcript solves the stored scramble. It cannot confirm a physical turn was made. Regrips, lockups and missed turns require manual review.
+- **Learn** has 24 short lessons with move demonstrations, exercises and quizzes. **Algorithms** includes selected two-look examples, generated OLL, PLL, COLL and ZBLL cases, CLL practice using corner-equivalent COLL sequences, an introductory insertion and custom drills. The generated IDs are internal, not standard case numbers. Search solutions prioritize correctness over finger tricks. Recognition, execution and self-scored accuracy determine review timing. Regenerate the catalog with `npm run cases`.
+- **Progress** filters historical metrics and charts by date, session, method, cube and practice type. Session labels are editable in Analysis. General dashboard records cover all practice types, including guided solves. The coach uses local rules and recorded evidence. It is not a connected language model.
+
+## Storage and camera limits
+
+The browser keeps a confirmed scan, times, annotations, preferences, lesson completions and attempts in localStorage. **Settings** exports JSON and clears this browser's data. Downloaded files and API records are separate. Clearing data is logical deletion, not forensic erasure. No cloud account or API key is required.
+
+The browser fits grid lines near the guide and samples a perspective-corrected grid with median HSV estimates. Scores are heuristics, not calibrated probabilities. Shadows, reflections, small faces and unusual color schemes can fail. `vision.py` provides a separate offline OpenCV contour detector for BGR arrays. Neither path has been benchmarked on a real camera fleet.
+
+## Optional local API
+
+Use Python 3.12 in a virtual environment with Node 24 on PATH. Run from this directory.
+
+```sh
 python -m pip install -r requirements.txt
 python -m alembic upgrade head
-python -m pytest test_api.py
 python -m uvicorn api:app --host 127.0.0.1
 ```
 
-Visit http://127.0.0.1:8000/docs for solve creation, recent results and deletion. SQLite uses ruby.db by default. Set DATABASE_URL before migration and server startup to change the SQLAlchemy connection. PostgreSQL needs a matching driver and has not been tested. The API is an independent single-user development service without authentication. Keep it on loopback. Browser records stay separate.
+Visit http://127.0.0.1:8000/docs for the OpenAPI contract. FastAPI uses SQLAlchemy and SQLite in ruby.db. Set DATABASE_URL before migration and startup for another database. PostgreSQL requires its own driver and has not been tested. Keep this unauthenticated single-user service on loopback. The browser does not silently send data to it.
 
-## Source map
+The API supports validated facelet scans, solving, verification, move metrics, timed results, recording metadata, statistics, generated cases, attempts, lessons, recommendations and deletion. It accepts no video uploads. The solver launches a bounded Node process per request using JSON on standard input. No shell command is built from move text. DELETE /api/user/data clears API records only.
 
-- src/main.tsx, Viewer.tsx and style.css implement navigation, dashboard, lab, net and theme.
-- src/cube.ts generates sticker permutations using integer 3D coordinates.
-- src/Timer.tsx, stats.ts and store.ts handle timing, trimming and Zustand persistence.
-- api.py and migrations contain the FastAPI, SQLAlchemy and Alembic foundation.
-- src/app.test.tsx and test_api.py cover engine, UI and API behavior.
+## Verification
 
+```sh
+npm test
+npm run build
+npx playwright install chromium
+npm run e2e
+python -m pytest test_api.py test_vision.py
+```
 
-## Solve
+The browser test uses simulated camera input at 390 × 844. To use installed Google Chrome instead of downloading Chromium set CHROME_CHANNEL to chrome. See [phase inspections](INSPECTIONS.md) for milestones and known limitations.
 
-Choose Solve to load the current scramble or use Cube lab → Solve this scramble. Paste facelets in URFDLB order using the color legend. Keep white up and green in front for a standard orientation. View side faces with U above them. Read U with B at the top and D with F at the top. Other whole-cube orientations are supported. For each turn look at the named face directly. Camera orbit only changes the view.
+## Project map
 
-The local worker builds two-phase search tables on demand. Cancel terminates the worker. Every result must solve the original facelets in the independent engine before playback. The sequence length category is a rough guide, not a measure of human difficulty. The solver does not guarantee shortest paths. Use Next after performing each turn, Play for automatic playback, or select a move to jump to its starting position. Open Compare for the net before and after. WebGL failure falls back to a net.
+| Directory | Purpose |
+| --- | --- |
+| src | React, TypeScript, Zustand, Tailwind, Three.js, training content and Vitest tests |
+| scripts | End-to-end tests, case generator and Node bridge |
+| migrations | Alembic revisions for solves and versioned records |
+| vendor | cubejs 1.3.2 cube and solver modules adapted to ES modules under the [upstream license](vendor/LICENSE) |
 
-- src/validation.ts groups sticker coordinates into oriented pieces and checks parity.
-- src/solver.ts and worker.ts wrap cubejs 1.3.2. vendor/solve.js combines its cube and solve modules adapted for ES modules. See vendor/LICENSE.
-- src/Solve.tsx and Scene.tsx implement the guide and Three.js viewer.
-- src/solver.test.ts covers physical validation and replay.
-
-Phase 3 is camera scanning with confidence scoring and manual correction. No camera verification, recording, automatic analysis or training is included yet.
+Developer entry points include src/main.tsx, src/cube.ts, src/validation.ts, api.py and resources.py. Avoid committing local databases, environment files, recordings or exports.

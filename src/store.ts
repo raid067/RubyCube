@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import { scramble } from "./cube";
 import type { Solve } from "./stats";
 type State = {
+  session?: string;
   done?: number[];
   attempts?: import("./training").Attempt[];
   custom?: import("./training").Algorithm[];

@@ -166,6 +166,20 @@ function Home() {
         <Viewer cube={apply(sequence)} hero />
       </section>
       <Stats />
+      <section className="row">
+        <Link className="btn" to="/scan-cube">
+          <ScanLine />
+          Scan cube
+        </Link>
+        <Link className="btn" to="/record">
+          <Video />
+          Record solve
+        </Link>
+        <Link className="textlink" style={{ margin: 0 }} to="/progress">
+          {history.filter((s) => Date.now() - s.at < 604800000).length} solves
+          in 7 days →
+        </Link>
+      </section>
       <Coach />
       <div className="split">
         <section>
@@ -277,26 +291,27 @@ function Preferences() {
       </button>
       <h2 className="mt-8">Device storage</h2>
       <p>
-        Times and scrambles stay in this browser. Clearing browser data removes
-        them.
+        Times, notes, training and your confirmed scan stay in this browser.
+        Clearing browser data removes them.
       </p>
       <div className="row">
         <a
           className="btn"
-          download="ruby-solves.json"
+          download="rubycube.json"
           href={
             "data:application/json;charset=utf-8," +
-            encodeURIComponent(JSON.stringify(history))
+            encodeURIComponent(JSON.stringify(useStudio.getState()))
           }
         >
-          Export solves
+          Export all data
         </a>
         <button
           onClick={() => {
-            if (confirm("Erase all RubyCube times and preferences?"))
+            if (confirm("Erase all RubyCube data in this browser?"))
               update({
                 history: [],
                 scan: undefined,
+                session: "Default",
                 done: [],
                 attempts: [],
                 custom: [],
@@ -327,7 +342,11 @@ function App() {
         <div className="brand">
           <Boxes />
           RubyCube
-          <button aria-label="Menu" onClick={() => toggle(!open)}>
+          <button
+            aria-label="Menu"
+            aria-expanded={open}
+            onClick={() => toggle(!open)}
+          >
             {open ? <X /> : <Menu />}
           </button>
         </div>
@@ -389,4 +408,3 @@ if (root)
       <App />
     </HashRouter>,
   );
-
