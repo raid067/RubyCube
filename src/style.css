@@ -540,3 +540,21 @@ form {
   min-width: 0;
   max-width: 100%;
 }
+.bars {
+  display: flex;
+  align-items: end;
+  height: 150px;
+  gap: 1%;
+  margin: 20px 0;
+  border-bottom: 1px solid #555;
+}
+.bars span {
+  background: #569bff;
+  flex: 1;
+  max-width: 48px;
+  border-radius: 5px 5px 0 0;
+  min-height: 2px;
+}
+.bars span:last-child {
+  background: var(--accent);
+}

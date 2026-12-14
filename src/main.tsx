@@ -1,3 +1,5 @@
+import { Learn, Trainer } from "./Academy";
+import { Progress, Coach } from "./Progress";
 import { Analysis } from "./Analysis";
 import { Record as Recorder } from "./Record";
 import { Scan } from "./Scan";
@@ -23,7 +25,6 @@ import {
   ArrowRight,
   Menu,
   X,
-  LockKeyhole,
   HardDrive,
   ChevronRight,
   Layers,
@@ -165,6 +166,7 @@ function Home() {
         <Viewer cube={apply(sequence)} hero />
       </section>
       <Stats />
+      <Coach />
       <div className="split">
         <section>
           <div className="row">
@@ -295,6 +297,9 @@ function Preferences() {
               update({
                 history: [],
                 scan: undefined,
+                done: [],
+                attempts: [],
+                custom: [],
                 blue: false,
                 inspection: false,
                 sequence: scramble(),
@@ -329,19 +334,10 @@ function App() {
         <nav>
           {pages.map(([name, Icon], j) => (
             <div key={name}>
-              {j === 8 && <small>Coming later</small>}
-              {j >= 8 && j < 10 ? (
-                <span>
-                  <Icon />
-                  {name}
-                  <LockKeyhole size={14} />
-                </span>
-              ) : (
-                <NavLink to={url(j)} onClick={() => toggle(false)}>
-                  <Icon />
-                  {name}
-                </NavLink>
-              )}
+              <NavLink to={url(j)} onClick={() => toggle(false)}>
+                <Icon />
+                {name}
+              </NavLink>
             </div>
           ))}
         </nav>
@@ -370,12 +366,15 @@ function App() {
             <Lab />,
             <>
               <Stats />
+              <Progress />
               <Results limit={Infinity} />
             </>,
             <SolvePage />,
             <Scan />,
             <Recorder />,
             <Analysis />,
+            <Learn />,
+            <Trainer />,
           ][i] ?? <Preferences />}
         </motion.div>
       </main>
@@ -390,3 +389,4 @@ if (root)
       <App />
     </HashRouter>,
   );
+
