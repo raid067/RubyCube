@@ -1,9 +1,11 @@
+import { useScramble } from "./PracticeTools";
 import { empty } from "./report";
 import { useEffect, useRef, useState } from "react";
 import { clock, value, type Solve } from "./stats";
 import { useStudio, update } from "./store";
 import { scramble } from "./cube";
 export function Timer() {
+  const { generate, busy, error } = useScramble();
   const { history, sequence, inspection, session = "Default" } = useStudio();
   const [tags, tag] = useState(""),
     [notes, note] = useState("");
@@ -51,6 +53,7 @@ export function Timer() {
     if (phase === "saved" && !history.length) set("ready");
   }, [phase, history]);
   function down() {
+    if (busy) return;
     if (phase === "running") {
       save(
         Math.max(1, Math.round(performance.now() - start.current)),
@@ -113,6 +116,15 @@ export function Timer() {
         {phase === "saved" ? "Saved · next scramble" : phase}
       </div>
       <p className="notation">{sequence}</p>
+      {(phase === "ready" || phase === "saved") && (
+        <button
+          disabled={busy}
+          onClick={() => generate((sequence) => update({ sequence }))}
+        >
+          {busy ? "Generating…" : "Random-state scramble"}
+        </button>
+      )}
+      {error && <p role="alert">{error}</p>}
       <button
         className={"pad " + phase}
         onPointerDown={(e) => {

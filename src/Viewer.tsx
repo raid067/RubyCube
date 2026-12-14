@@ -1,3 +1,4 @@
+import { useStudio } from "./store";
 import { faces } from "./cube";
 import { useOrientation } from "./orientation";
 export function Viewer({
@@ -7,6 +8,7 @@ export function Viewer({
   cube: string;
   hero?: boolean;
 }) {
+  const contrast = useStudio((s) => s.contrast);
   const { palette, colors } = useOrientation();
   return (
     <div
@@ -26,7 +28,11 @@ export function Viewer({
               key={j}
               style={{ backgroundColor: palette[faces.indexOf(c)] }}
             >
-              {!hero && j === 4 ? f : ""}
+              {contrast
+                ? colors[faces.indexOf(c)]?.[0].toUpperCase()
+                : !hero && j === 4
+                  ? f
+                  : ""}
             </span>
           ))}
         </div>

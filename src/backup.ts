@@ -38,6 +38,12 @@ const schema = z.object({
   sequence: moves,
   inspection: z.boolean(),
   blue: z.boolean(),
+  background: z
+    .string()
+    .regex(/^#[0-9a-f]{6}$/i)
+    .optional(),
+  sticker: z.enum(["rounded", "square"]).optional(),
+  contrast: z.boolean().optional(),
   yellowTop: z.boolean().default(false),
   drills: z.array(z.number().int().min(0).max(5)).default([]),
   session: text.default("Default"),

@@ -1,3 +1,5 @@
+import { MethodNotes } from "./MethodNotes";
+import { AlgorithmDetails } from "./AlgorithmDetails";
 import { useSearchParams } from "react-router-dom";
 import { TopPractice } from "./TopPractice";
 import { useState, useEffect, useRef } from "react";
@@ -134,6 +136,7 @@ function LessonList() {
           </div>
           <h2 className="mt-3">{title}</h2>
           <p>{body}</p>
+          <MethodNotes lesson={i} />
           <h2>Try it</h2>
           <p>{exercise}</p>
           <p>Watch out for this mistake — {mistake}</p>
@@ -296,6 +299,10 @@ export function Trainer() {
               <>
                 <h2>{algo.name}</h2>
                 <Demo key={algo.name} moves={algo.moves} />
+                <AlgorithmDetails
+                  key={algo.name + "-details"}
+                  moves={algo.moves}
+                />
               </>
             ) : (
               <Viewer cube={apply(invert(algo.moves))} />

@@ -8,6 +8,8 @@ export type Attempt = {
   ok: boolean;
 };
 const starters = [
+  ["Right slot insertion", "U R U' R'", "F2L"],
+  ["Left slot insertion", "U' L' U L", "F2L"],
   ["Sune", "R U R' U R U2 R'", "2-look OLL"],
   ["Anti-Sune", "R U2 R' U' R U' R'", "2-look OLL"],
   ["Line", "F R U R' U' F'", "2-look OLL"],

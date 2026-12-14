@@ -1,3 +1,11 @@
+import {
+  Daily,
+  Share,
+  TimesExport,
+  importSequence,
+  useScramble,
+} from "./PracticeTools";
+import { LabCube } from "./LabCube";
 import { Cloud } from "./Cloud";
 import { Learn, Trainer } from "./Academy";
 import { Progress, Coach } from "./Progress";
@@ -182,6 +190,7 @@ function Home() {
         </Link>
       </section>
       <Coach />
+      <Daily />
       <div className="split">
         <section>
           <div className="row">
@@ -217,8 +226,10 @@ function Home() {
   );
 }
 function Lab() {
+  const { search } = useLocation();
+  const { generate, busy, error: failure } = useScramble();
   const sequence = useStudio((s) => s.sequence);
-  const [draft, edit] = useState(sequence);
+  const [draft, edit] = useState(importSequence(search) ?? sequence);
   let cube = "",
     error = "";
   try {
@@ -229,6 +240,10 @@ function Lab() {
   return (
     <section>
       <h2>Scramble editor</h2>
+      <button disabled={busy} onClick={() => generate(edit)}>
+        {busy ? "Generating…" : "Random-state scramble"}
+      </button>
+      {failure && <p role="alert">{failure}</p>}
       <p>
         Use spaces between turns. A prime (′) reverses a turn and 2 makes a half
         turn.
@@ -257,7 +272,8 @@ function Lab() {
             <button onClick={() => edit(simplify(draft))}>Simplify</button>
             <button onClick={() => edit("")}>Reset</button>
           </div>
-          <Viewer cube={cube} />
+          <LabCube cube={cube} turn={(m) => edit((d) => format(d + " " + m))} />
+          <Share sequence={draft} /> <Share sequence={draft} solve />
           <p className="text-center">
             {isSolved(cube) ? "Solved" : "Scrambled"} · {counts(draft).htm} HTM
             · {counts(draft).qtm} QTM
@@ -282,7 +298,7 @@ function Lab() {
   );
 }
 function Preferences() {
-  const { blue, history } = useStudio();
+  const { blue, background, sticker, contrast } = useStudio();
   return (
     <section>
       <h2>Appearance</h2>
@@ -290,6 +306,47 @@ function Preferences() {
       <button onClick={() => update({ blue: !blue })}>
         Switch to {blue ? "ruby red" : "electric blue"}
       </button>
+      <div className="flex flex-wrap items-center gap-4 mt-4">
+        <label>
+          Background{" "}
+          <input
+            type="color"
+            value={background || "#0c0e13"}
+            onChange={(e) => update({ background: e.target.value })}
+          />
+        </label>
+        <label>
+          Sticker shape{" "}
+          <select
+            value={sticker || "rounded"}
+            onChange={(e) =>
+              update({ sticker: e.target.value as "rounded" | "square" })
+            }
+          >
+            <option value="rounded">Rounded</option>
+            <option value="square">Square</option>
+          </select>
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={!!contrast}
+            onChange={(e) => update({ contrast: e.target.checked })}
+          />{" "}
+          Sticker letters
+        </label>
+        <button
+          onClick={() =>
+            update({
+              background: undefined,
+              contrast: false,
+              sticker: undefined,
+            })
+          }
+        >
+          Reset appearance
+        </button>
+      </div>
       <h2 className="mt-8">Device storage</h2>
       <p>
         Times, notes, training and your confirmed scan stay in this browser.
@@ -306,6 +363,7 @@ function Preferences() {
         >
           Export all data
         </a>
+        <TimesExport />
         <button
           onClick={() => {
             if (confirm("Erase all RubyCube data in this browser?"))
@@ -319,6 +377,9 @@ function Preferences() {
                 attempts: [],
                 custom: [],
                 blue: false,
+                background: undefined,
+                contrast: false,
+                sticker: undefined,
                 inspection: false,
                 sequence: scramble(),
               });
@@ -328,6 +389,9 @@ function Preferences() {
         </button>
       </div>
       <Cloud />
+      <a className="textlink" href="/feature-report.html">
+        Public feature report
+      </a>
     </section>
   );
 }
@@ -338,11 +402,16 @@ function App() {
     0,
     pages.findIndex((_, j) => url(j) === pathname),
   );
+  const { background, sticker } = useStudio();
   const yellow = useStudio((s) => s.yellowTop);
   const blue = useStudio((s) => s.blue),
     reduce = useReducedMotion();
   return (
-    <div className={blue ? "blue" : ""}>
+    <div
+      data-sticker={sticker}
+      className={blue ? "blue" : ""}
+      style={{ backgroundColor: background, minHeight: "100vh" }}
+    >
       <aside className={open ? "open" : ""}>
         <div className="brand">
           <Boxes />

@@ -26,6 +26,8 @@ Open the local address printed by Vite. For a standalone build run `npm run buil
 
 For a containerized static frontend run `docker build -t rubycube .` and `docker run --rm -p 127.0.0.1:8080:80 rubycube`. Visit http://localhost:8080. The container does not start the Python API. Terminate TLS before using camera features on another device.
 
+The [public feature report](https://rubycube-studio.web.app/feature-report.html) summarizes the current practice and sharing tools.
+
 ## [Yellow top drills](https://rubycube-studio.web.app/#/learn?practice=top)
 
 Open Learn → Yellow top drills. Pick Line, L shape or Dot for cross practice, or Sune, Anti-Sune or Pi shape for corner orientation. Try manual turns, hide hints for recall, or follow the suggested moves. A case counts when the target is complete and the bottom two layers are restored. The practice cube starts from an inverse setup. Expand **Set up a real cube** to reproduce the case on your own puzzle.
@@ -89,3 +91,4 @@ The browser test uses simulated camera input at 390 × 844. To use installed Goo
 | vendor | cubejs 1.3.2 cube and solver modules adapted to ES modules under the [upstream license](vendor/LICENSE) |
 
 Developer entry points include src/main.tsx, src/cube.ts, src/validation.ts, api.py and resources.py. Avoid committing local databases, environment files, recordings or exports.
+

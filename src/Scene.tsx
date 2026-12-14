@@ -1,3 +1,5 @@
+import { Viewer } from "./Viewer";
+import { useStudio } from "./store";
 import { useEffect, useRef } from "react";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -10,14 +12,33 @@ type Props = {
   next: string;
   transition: string;
   reset: number;
+  onTurn?: (m: string) => void;
+  duration?: number;
   fallback: () => void;
 };
-export function Scene({ state, next, transition, reset, fallback }: Props) {
+export function Scene({
+  state,
+  next,
+  transition,
+  reset,
+  fallback,
+  onTurn,
+  duration = 480,
+}: Props) {
+  const { sticker, contrast } = useStudio();
   const { palette } = useOrientation();
   const canvas = useRef<HTMLCanvasElement>(null);
+  const handler = useRef(onTurn);
+  handler.current = onTurn;
+  const speed = useRef(duration);
+  speed.current = duration;
   const update = useRef<(s: string, n: string, t: string) => void>(() => {});
   useEffect(() => {
-    const el = canvas.current!;
+    const el = canvas.current;
+    if (!el) {
+      update.current = () => {};
+      return;
+    }
     let renderer: T.WebGLRenderer;
     try {
       renderer = new T.WebGLRenderer({
@@ -54,7 +75,13 @@ export function Scene({ state, next, transition, reset, fallback }: Props) {
         }),
     );
     const body = new RoundedBoxGeometry(0.99, 0.99, 0.99, 3, 0.075);
-    const tile = new RoundedBoxGeometry(0.88, 0.88, 0.045, 3, 0.04);
+    const tile = new RoundedBoxGeometry(
+      0.88,
+      0.88,
+      0.045,
+      3,
+      sticker === "square" ? 0.005 : 0.04,
+    );
     const blocks = new Map<string, T.Mesh>();
     const stickers = slots.map(([p, n]) => {
       let block = blocks.get(p.join());
@@ -70,6 +97,43 @@ export function Scene({ state, next, transition, reset, fallback }: Props) {
       block.add(sticker);
       return sticker;
     });
+    let down: { x: number; y: number; id: number } | undefined;
+    const press = (event: PointerEvent) => {
+      if (event.isPrimary && event.button === 0)
+        down = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      else down = undefined;
+    };
+    const release = (event: PointerEvent) => {
+      const previous = down;
+      down = undefined;
+      if (
+        !handler.current ||
+        !previous ||
+        previous.id !== event.pointerId ||
+        Math.hypot(event.clientX - previous.x, event.clientY - previous.y) > 7
+      )
+        return;
+      const box = el.getBoundingClientRect();
+      const ray = new T.Raycaster();
+      ray.setFromCamera(
+        new T.Vector2(
+          ((event.clientX - box.left) / box.width) * 2 - 1,
+          1 - ((event.clientY - box.top) / box.height) * 2,
+        ),
+        camera,
+      );
+      const hit = ray.intersectObjects(stickers, false)[0];
+      if (hit)
+        handler.current(
+          faces[
+            Math.floor(
+              stickers.findIndex((sticker) => sticker === hit.object) / 9,
+            )
+          ] + (event.shiftKey ? "'" : ""),
+        );
+    };
+    el.addEventListener("pointerdown", press);
+    el.addEventListener("pointerup", release);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     const draw = () => renderer.render(scene, camera);
     const observer = new ResizeObserver(() => {
@@ -106,7 +170,7 @@ export function Scene({ state, next, transition, reset, fallback }: Props) {
       const angle =
         (Math.PI / 2) * (t.includes("2") ? 2 : t.includes("'") ? -1 : 1);
       function animate() {
-        const u = Math.min(1, (performance.now() - start) / 480);
+        const u = Math.min(1, (performance.now() - start) / speed.current);
         pivot.setRotationFromAxisAngle(axis, angle * (1 - u * u * (3 - 2 * u)));
         draw();
         if (u < 1) frame = requestAnimationFrame(animate);
@@ -118,16 +182,20 @@ export function Scene({ state, next, transition, reset, fallback }: Props) {
       cancelAnimationFrame(frame);
       el.removeEventListener("webglcontextlost", fallback);
       observer.disconnect();
+      el.removeEventListener("pointerdown", press);
+      el.removeEventListener("pointerup", release);
       controls.dispose();
       renderer.dispose();
       [plastic, ...colors, ...lit, body, tile].forEach((m) => m.dispose());
     };
-  }, [reset, palette]);
+  }, [reset, palette, sticker, contrast]);
   useEffect(
     () => update.current(state, next, transition),
-    [state, next, transition, reset, palette],
+    [state, next, transition, reset, palette, sticker, contrast],
   );
-  return (
+  return contrast ? (
+    <Viewer cube={state} />
+  ) : (
     <canvas
       ref={canvas}
       aria-label="3D cube. Drag to orbit and pinch to zoom."

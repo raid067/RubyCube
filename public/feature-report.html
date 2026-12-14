@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RubyCube feature report</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          16px/1.65 system-ui,
+          sans-serif;
+        color: #eef1f7;
+        background: #101218;
+      }
+      body {
+        margin: 0;
+      }
+      main {
+        max-width: 49rem;
+        margin: auto;
+        padding: 4rem 1.5rem;
+      }
+      h1 {
+        font-size: clamp(2.35rem, 7vw, 4rem);
+        line-height: 1.05;
+        letter-spacing: -0.055em;
+        margin: 0.6em 0;
+      }
+      h2 {
+        margin-top: 1.8em;
+        line-height: 1.3;
+      }
+      p,
+      li {
+        color: #c7cfdd;
+      }
+      a {
+        color: #98c3ff;
+      }
+      a:focus-visible {
+        outline: 2px solid #ff7890;
+        outline-offset: 4px;
+      }
+      nav {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      .status {
+        color: #ff92a4;
+        font-weight: 600;
+      }
+      section {
+        border-top: 1px solid #383e4a;
+        margin-top: 2rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav aria-label="RubyCube">
+        <a href="/">Open RubyCube</a><a href="/#/learn">Learn</a
+        ><a href="/#/cube-lab">Cube Lab</a>
+      </nav>
+      <h1>RubyCube feature report</h1>
+      <p class="status">Public review · December 2026</p>
+      <p>
+        RubyCube is a 3×3 practice app with a solver, timer, scanner and
+        interactive training. You can try the features below without an account.
+      </p>
+      <section>
+        <h2>Cube controls and solving</h2>
+        <ul>
+          <li>
+            In Cube Lab, drag to orbit, click a face to turn it or focus the
+            cube and press R, U, F, L, D or B. Hold Shift for the inverse. Touch
+            users can tap faces.
+          </li>
+          <li>
+            Cube Lab and Timer can generate random-state scrambles in standard
+            notation. Cube Lab applies the scramble to its preview.
+          </li>
+          <li>
+            Enter or paint a state in Scan or Solve. The two-phase solver runs
+            off the main thread, verifies its solution and supports adjustable
+            playback speed.
+          </li>
+        </ul>
+      </section>
+      <section>
+        <h2>Learning and timed practice</h2>
+        <ul>
+          <li>
+            Learn includes a layer-by-layer walkthrough, notation reference,
+            CFOP, Roux and ZZ lessons, and six last-layer drills.
+          </li>
+          <li>
+            Algorithms includes OLL and PLL cases, top diagrams, copyable
+            notation, an on-demand verified alternative, and F2L practice.
+          </li>
+          <li>
+            Timer supports keyboard and touch, inspection, +2 and DNF. Progress
+            shows single, Mo3, Ao5, Ao12, Ao100 and charts. The daily challenge
+            refreshes at midnight UTC and keeps personal results on this device.
+          </li>
+        </ul>
+      </section>
+      <section>
+        <h2>Appearance, sharing and storage</h2>
+        <ul>
+          <li>
+            Settings includes background color, accent, sticker shape and a
+            lettered cube net as a color-independent option.
+          </li>
+          <li>
+            Share a scramble or send someone straight to Solve with a preloaded
+            scramble. Export times as CSV. Private cloud backup and restore are
+            opt-in.
+          </li>
+        </ul>
+      </section>
+      <section>
+        <h2>Current scope</h2>
+        <p>
+          The solver uses two-phase solutions, with beginner steps taught
+          separately in Learn. Algorithms can generate an alternative from the
+          same setup, though distinct alternatives are not guaranteed for every
+          custom case. Daily results are personal. Camera accuracy varies with
+          lighting and device.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

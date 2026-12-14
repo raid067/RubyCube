@@ -154,7 +154,13 @@ export function Progress() {
           {h.filter((s) => Date.now() - s.at < 2592000000).length} in 30 days
         </p>
         <p>
-          Mean{" "}
+          Mo3{" "}
+          {clock(
+            h.length >= 3
+              ? h.slice(0, 3).reduce((n, s) => n + value(s), 0) / 3
+              : undefined,
+          )}{" "}
+          s · Mean{" "}
           {clock(
             times.length
               ? times.reduce((a, b) => a + b) / times.length

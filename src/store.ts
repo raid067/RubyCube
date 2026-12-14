@@ -6,6 +6,9 @@ type State = {
   yellowTop: boolean;
   drills?: number[];
   session?: string;
+  background?: string;
+  sticker?: "rounded" | "square";
+  contrast?: boolean;
   done?: number[];
   attempts?: import("./training").Attempt[];
   custom?: import("./training").Algorithm[];

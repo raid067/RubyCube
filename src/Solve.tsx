@@ -1,3 +1,4 @@
+import { importSequence } from "./PracticeTools";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 import WorkerClass from "./worker?worker&inline";
@@ -20,9 +21,12 @@ import { useOrientation, changeFrame } from "./orientation";
 export function Solve() {
   const { colors: names, palette, yellow } = useOrientation();
   const sequence = useStudio((s) => s.sequence);
-  const input = useLocation().state?.scan;
+  const location = useLocation();
+  const input = location.state?.scan;
   const [state, change] = useState<string>(() =>
-    input ? changeFrame(input, yellow) : apply(sequence),
+    input
+      ? changeFrame(input, yellow)
+      : apply(importSequence(location.search) ?? sequence),
   );
   const scan = useStudio((s) => s.scan);
   const [solution, set] = useState<string | null>(null);
@@ -148,6 +152,7 @@ export function Guide({
   edit: () => void;
 }) {
   const navigate = useNavigate();
+  const [pace, setPace] = useState(1);
   const [start, stamp] = useState<number | null>(null),
     [duration, finish] = useState(0);
   const { colors: names, palette } = useOrientation();
@@ -178,10 +183,10 @@ export function Guide({
   }
   useEffect(() => {
     if (playing) {
-      const id = setTimeout(() => go(index + 1, true), 1450);
+      const id = setTimeout(() => go(index + 1, true), 1450 / pace);
       return () => clearTimeout(id);
     }
-  }, [index, playing]);
+  }, [index, playing, pace]);
   async function share() {
     try {
       await navigator.clipboard.writeText(solution);
@@ -200,6 +205,14 @@ export function Guide({
           {total} moves · {metrics.htm} HTM · {metrics.qtm} QTM ·{" "}
           {total < 9 ? "Short" : total < 19 ? "Medium" : "Long"} sequence
         </small>
+        <label>
+          Playback speed{" "}
+          <select value={pace} onChange={(e) => setPace(+e.target.value)}>
+            {[0.5, 1, 1.5, 2].map((n) => (
+              <option key={n}>{n}</option>
+            ))}
+          </select>
+        </label>
         <button onClick={edit}>Edit cube</button>
       </div>
       <div className="split">
@@ -231,6 +244,7 @@ export function Guide({
               state={current}
               next={next}
               transition={transition}
+              duration={480 / pace}
               reset={reset}
               fallback={() => {
                 toggle(true);

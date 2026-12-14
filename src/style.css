@@ -635,3 +635,42 @@ form {
     margin-top: 12px;
   }
 }
+[data-sticker="square"] .face span {
+  border-radius: 3%;
+}
+.caseDiagram {
+  display: grid;
+  grid-template: 12px 84px 12px / 12px 84px 12px;
+  gap: 3px;
+  margin: auto;
+}
+.caseDiagram i {
+  display: block;
+  border-radius: 3px;
+}
+.caseDiagram .top {
+  grid-area: 2/2;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+.caseDiagram .edge {
+  display: grid;
+  gap: 3px;
+}
+.caseDiagram .north {
+  grid-area: 1/2;
+}
+.caseDiagram .south {
+  grid-area: 3/2;
+}
+.caseDiagram .north,
+.caseDiagram .south {
+  grid-template-columns: repeat(3, 1fr);
+}
+.caseDiagram .east {
+  grid-area: 2/3;
+}
+.caseDiagram .west {
+  grid-area: 2/1;
+}
