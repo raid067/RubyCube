@@ -1,3 +1,4 @@
+import { useLocation } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 import WorkerClass from "./worker?worker&inline";
 import { useStudio } from "./store";
@@ -18,7 +19,9 @@ const labels = ["top", "right", "front", "bottom", "left", "back"];
 const names = ["white", "red", "green", "yellow", "orange", "blue"];
 export function Solve() {
   const sequence = useStudio((s) => s.sequence);
-  const [state, change] = useState(() => apply(sequence));
+  const input = useLocation().state?.scan;
+  const [state, change] = useState<string>(() => input || apply(sequence));
+  const scan = useStudio((s) => s.scan);
   const [solution, set] = useState<string | null>(null);
   const [error, warn] = useState(""),
     [busy, wait] = useState(false);
@@ -102,6 +105,16 @@ export function Solve() {
               >
                 Load scramble
               </button>
+              {scan && (
+                <button
+                  onClick={() => {
+                    change(scan);
+                    warn("");
+                  }}
+                >
+                  Load scan
+                </button>
+              )}
               <button className="primary" onClick={run}>
                 Solve cube <ArrowRight />
               </button>

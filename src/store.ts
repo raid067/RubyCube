@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import { scramble } from "./cube";
 import type { Solve } from "./stats";
 type State = {
+  scan?: string;
   sequence: string;
   history: Solve[];
   blue: boolean;

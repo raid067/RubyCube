@@ -1,3 +1,4 @@
+import { Scan } from "./Scan";
 import { Solve as SolvePage } from "./Solve";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -288,6 +289,7 @@ function Preferences() {
             if (confirm("Erase all RubyCube times and preferences?"))
               update({
                 history: [],
+                scan: undefined,
                 blue: false,
                 inspection: false,
                 sequence: scramble(),
@@ -322,8 +324,8 @@ function App() {
         <nav>
           {pages.map(([name, Icon], j) => (
             <div key={name}>
-              {j === 5 && <small>Coming later</small>}
-              {j >= 5 && j < 10 ? (
+              {j === 6 && <small>Coming later</small>}
+              {j >= 6 && j < 10 ? (
                 <span>
                   <Icon />
                   {name}
@@ -366,6 +368,7 @@ function App() {
               <Results limit={Infinity} />
             </>,
             <SolvePage />,
+            <Scan />,
           ][i] ?? <Preferences />}
         </motion.div>
       </main>
@@ -380,4 +383,3 @@ if (root)
       <App />
     </HashRouter>,
   );
-

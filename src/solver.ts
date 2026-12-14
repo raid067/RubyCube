@@ -11,4 +11,3 @@ export function solve(state: string) {
   }
   return verify(state, Cube.fromString(normalized).solve());
 }
-

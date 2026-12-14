@@ -482,3 +482,49 @@ button:disabled {
     }
   }
 }
+.capture {
+  position: relative;
+  max-width: 440px;
+  margin: 12px auto;
+}
+.capture video,
+.capture canvas {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.capture i {
+  position: absolute;
+  border: 3px solid white;
+  background: red;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.gridlines {
+  position: absolute;
+  inset: 10%;
+  border: 2px solid white;
+  background:
+    linear-gradient(to right, white 1px, transparent 1px),
+    linear-gradient(white 1px, transparent 1px);
+  background-size: 33.333% 33.333%;
+  box-shadow: 0 0 0 50px #0005;
+}
+.paint {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin: 20px auto;
+  max-width: 280px;
+}
+.paint button {
+  aspect-ratio: 1;
+  padding: 2px;
+}
+button[aria-pressed="true"] {
+  outline: 3px solid #78b8ff;
+  outline-offset: 2px;
+}
