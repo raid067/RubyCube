@@ -1,3 +1,4 @@
+import { Cloud } from "./Cloud";
 import { Learn, Trainer } from "./Academy";
 import { Progress, Coach } from "./Progress";
 import { Analysis } from "./Analysis";
@@ -321,9 +322,10 @@ function Preferences() {
               });
           }}
         >
-          Erase data
+          Erase local data
         </button>
       </div>
+      <Cloud />
     </section>
   );
 }
@@ -365,7 +367,7 @@ function App() {
         <header className="row">
           <h2>{i ? pages[i][0] : "Overview"}</h2>
           <small className="flex gap-2 items-center">
-            <HardDrive size={16} /> Local only
+            <HardDrive size={16} /> Local first
           </small>
         </header>
         <div id="warning" role="alert" />

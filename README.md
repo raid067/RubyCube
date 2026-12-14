@@ -1,8 +1,19 @@
 # RubyCube
 
-A local-first 3×3 practice studio with a guided scanner, verified two-phase solver, timed solves, video review, lessons and drills. Version 0.7 is a development build. The browser app works independently of the optional API.
+A local-first 3×3 practice studio with a guided scanner, verified two-phase solver, timed solves, video review, lessons and drills. Version 0.7 is a beta release. The browser app works independently of the optional API.
 
-## Start here
+## [Open RubyCube on Firebase Hosting](https://rubycube-studio.web.app/)
+
+The hosted build includes optional private backup under **Settings → Private cloud backup**. Create an email/password account, then select **Back up now**. On a second device, sign in and select **Restore**. Confirmations protect existing backups and local data from accidental replacement. Each account has one snapshot of at most 200,000 JSON characters. This is manual backup, with no background sync or merging. Raw recordings and video frames stay off the server. Anyone using the same browser profile can see its local data after sign-out. Clear local data separately on shared devices.
+
+The Firebase project is rubycube-studio. Firestore Standard uses asia-southeast1 (Singapore). Email/password authentication and the rules in firestore.rules limit access to the authenticated user's own backup. No public collection listing is allowed. The hosted app loads public web configuration at runtime from Firebase Hosting. The standalone file and localhost retain offline storage. The separate unauthenticated FastAPI service remains local.
+
+### Release checks
+
+From an authorized workstation, install dependencies and run the tests below. Use Node 24. For a frontend-only redeploy, run `npm run build`, then `npx -y firebase-tools@latest deploy --only hosting --project rubycube-studio`. Deploy database changes separately after reviewing firestore.rules. Do not add credential files to Git.
+
+Run `node scripts/check-cloud.mjs` to test access restrictions and `node scripts/live-smoke.mjs` to exercise the deployed interface. These checks create temporary accounts and synthetic records on the live project and remove them in cleanup. Avoid running them in a loop. The smoke test requires Playwright Chromium or CHROME_CHANNEL=chrome.
+### Local setup
 
 Use Node.js 24 and npm. From the repository root, run
 
@@ -73,3 +84,4 @@ The browser test uses simulated camera input at 390 × 844. To use installed Goo
 | vendor | cubejs 1.3.2 cube and solver modules adapted to ES modules under the [upstream license](vendor/LICENSE) |
 
 Developer entry points include src/main.tsx, src/cube.ts, src/validation.ts, api.py and resources.py. Avoid committing local databases, environment files, recordings or exports.
+

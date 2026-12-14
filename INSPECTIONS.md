@@ -14,3 +14,7 @@ Use the commit subjects to locate each milestone. Run commands in the repository
 
 Start any current build with npm ci and npm run dev. See the README for Chrome testing, offline use and the optional Python service.
 
+
+## Firebase release
+
+The public HTTPS build matched the local release byte for byte. All 36 frontend tests passed. Two isolated test identities and an unauthenticated client checked the deployed Firestore rules. Owner create, update and read succeeded. Signed-out and cross-account reads and writes, extra fields and oversized payloads were denied. A separate mobile-width Chrome smoke test registered a temporary account, entered a 12.34-second solve, saved a backup, erased local data, restored and verified the time in Analysis. Temporary records and accounts were removed. These checks do not constitute a full security audit.
