@@ -5,6 +5,7 @@ import { apply, format, parse } from "./cube";
 import { useStudio, update } from "./store";
 import { clock, value } from "./stats";
 import { Viewer } from "./Viewer";
+import { Board } from "./Board";
 export function useScramble() {
   const job = useRef<Worker | null>(null);
   const [busy, wait] = useState(false),
@@ -52,6 +53,7 @@ export function Daily() {
   const past = useStudio((s) => s.history).filter(
     (s) =>
       s.at >= Date.parse(day + "T00:00:00Z") &&
+      s.at < Date.parse(day + "T00:00:00Z") + 86400000 &&
       s.sequence === sequence &&
       !!sequence,
   );
@@ -62,6 +64,7 @@ export function Daily() {
   return (
     <section className="stack">
       <h2>Daily challenge</h2>
+      <Board key={day} day={day} best={best} />
       {shared && (
         <p>
           Shared practice result · {clock(Number(publicResult))} s. Try the same

@@ -34,6 +34,13 @@ async function connect() {
   return { auth, db: getFirestore(app) };
 }
 let pending: ReturnType<typeof connect> | undefined;
+export function cloudConnection() {
+  pending ??= connect().catch((error) => {
+    pending = undefined;
+    throw error;
+  });
+  return pending;
+}
 function friendly(e: unknown) {
   const code = (e as { code?: string })?.code;
   if (code === "auth/invalid-credential")
@@ -66,8 +73,7 @@ export function Cloud() {
     if (!hosted) return;
     let active = true,
       unsub = () => {};
-    pending ??= connect();
-    pending
+    cloudConnection()
       .then((s) => {
         if (!active) return;
         unsub = onAuthStateChanged(s.auth, (u) => {

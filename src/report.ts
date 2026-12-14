@@ -2,6 +2,7 @@ import { counts, parse, apply, isSolved } from "./cube";
 import { value, type Solve } from "./stats";
 export type Review = {
   moves: string;
+  turnTimes?: number[];
   ends: number[];
   pauses: number[][];
   events: string;

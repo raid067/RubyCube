@@ -15,6 +15,11 @@ import {
   setDoc,
   getDoc,
   deleteDoc,
+  collection,
+  query,
+  orderBy,
+  limit,
+  getDocs,
   serverTimestamp,
 } from "firebase/firestore/lite";
 async function hosted() {
@@ -70,9 +75,35 @@ try {
     setDoc(a.ref, { ...data, payload: "x".repeat(200001) }),
     { code: "permission-denied" },
   );
-  console.log("Owner read/write, isolation, schema and size checks passed");
+  const day = String(Math.floor(Date.now() / 86400000));
+  const score = (c) => doc(c.db, "daily", day, "scores", a.user.uid);
+  a.score = score(a);
+  await setDoc(a.score, { ms: 86399999 });
+  await setDoc(a.score, { ms: 86399998 });
+  const denied = { code: "permission-denied" };
+  for (const c of [guest, b])
+    await assert.rejects(setDoc(score(c), { ms: 50000 }), denied);
+  await assert.rejects(setDoc(a.score, { ms: 86400000 }), denied);
+  await assert.rejects(setDoc(a.score, { ms: -1 }), denied);
+  await assert.rejects(
+    setDoc(a.score, { ms: 15000, email: "private" }),
+    denied,
+  );
+  await assert.rejects(
+    setDoc(doc(a.db, "daily", String(Number(day) - 1), "scores", a.user.uid), {
+      ms: 15000,
+    }),
+    denied,
+  );
+  const board = collection(guest.db, "daily", day, "scores");
+  await getDocs(query(board, orderBy("ms"), limit(25)));
+  await assert.rejects(getDocs(board), denied);
+  console.log(
+    "Private backups, daily score ownership, best time, valid day and public standings passed",
+  );
 } finally {
   for (const c of accounts) {
+    if (c.score) await deleteDoc(c.score);
     if (c.ref) await deleteDoc(c.ref);
     if (c.user) await deleteUser(c.user);
     await deleteApp(c.app);

@@ -1,4 +1,21 @@
 @import "tailwindcss";
+.gripMap {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+  max-width: 28rem;
+}
+.gripMap span {
+  padding: 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 0.4rem;
+  text-align: center;
+}
+.gripMap .active {
+  background: #ffe385;
+  color: #20180a;
+  font-weight: bold;
+}
 :root {
   color-scheme: dark;
   --accent: #ef3151;

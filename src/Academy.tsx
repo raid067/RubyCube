@@ -1,5 +1,6 @@
 import { CrossPractice } from "./CrossPractice";
 import { MethodNotes } from "./MethodNotes";
+import { CasePreference, Roadmap, Grips } from "./LearningTools";
 import { AlgorithmDetails } from "./AlgorithmDetails";
 import { Link, useSearchParams } from "react-router-dom";
 import { TopPractice } from "./TopPractice";
@@ -99,8 +100,24 @@ export function Learn() {
         >
           CFOP cross
         </button>
+        <button
+          aria-pressed={mode === "roadmap"}
+          onClick={() => practice("roadmap")}
+        >
+          Roadmap
+        </button>
+        <button
+          aria-pressed={mode === "grips"}
+          onClick={() => practice("grips")}
+        >
+          Finger tricks
+        </button>
       </div>
-      {mode === "cross" ? (
+      {mode === "roadmap" ? (
+        <Roadmap />
+      ) : mode === "grips" ? (
+        <Grips />
+      ) : mode === "cross" ? (
         <CrossPractice />
       ) : mode === "top" ? (
         <TopPractice />
@@ -227,14 +244,23 @@ function LessonList() {
   );
 }
 export function Trainer() {
-  const { attempts = [], custom = [] } = useStudio();
+  const {
+    attempts = [],
+    custom = [],
+    preferred = {},
+    known = [],
+  } = useStudio();
   const [group, pick] = useState("2-look OLL"),
     [name, select] = useState(""),
     [draft, text] = useState(""),
     [error, warn] = useState("");
   const options = [...library, ...custom],
     list = options.filter((c) => c.group === group);
-  const algo = list.find((c) => c.name === name) || list[0];
+  const original = list.find((c) => c.name === name) || list[0];
+  const algo = original && {
+    ...original,
+    moves: preferred[original.name] || original.moves,
+  };
   const [phase, set] = useState<"idle" | "recognize" | "execute" | "score">(
     "idle",
   );
@@ -264,11 +290,19 @@ export function Trainer() {
         name: x.name,
         ...mastery(attempts.filter((a) => a.name === x.name)),
       }))
-      .sort((a, b) => a.due - b.due);
-    select(
-      sorted.find((x) => x.name !== algo.name && x.due <= Date.now())?.name ||
-        sorted[0].name,
-    );
+      .sort((a, b) => {
+        const priority = (c: typeof a) => {
+          if (c.due > Date.now()) return 3;
+          const latest = attempts.find((entry) => entry.name === c.name);
+          return latest && !latest.ok
+            ? 0
+            : latest || known.includes(c.name)
+              ? 1
+              : 2;
+        };
+        return priority(a) - priority(b) || a.due - b.due;
+      });
+    select(sorted[0].name);
   }
   return (
     <>
@@ -296,7 +330,10 @@ export function Trainer() {
               onChange={(e) => select(e.target.value)}
             >
               {list.map((c) => (
-                <option key={c.name}>{c.name}</option>
+                <option key={c.name} value={c.name}>
+                  {known.includes(c.name) ? "✓ " : ""}
+                  {c.name}
+                </option>
               ))}
             </select>
             <button onClick={due}>Next review</button>
@@ -340,9 +377,10 @@ export function Trainer() {
             {phase === "idle" ? (
               <>
                 <h2>{algo.name}</h2>
-                <Demo key={algo.name} moves={algo.moves} />
+                <CasePreference key={algo.name} algo={original} />
+                <Demo key={algo.name + algo.moves} moves={algo.moves} />
                 <AlgorithmDetails
-                  key={algo.name + "-details"}
+                  key={algo.name + algo.moves + "-details"}
                   moves={algo.moves}
                 />
               </>

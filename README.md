@@ -6,7 +6,7 @@ A local-first 3×3 practice studio with a guided scanner, verified two-phase sol
 
 The hosted build includes optional private backup under **Settings → Private cloud backup**. Create an email/password account, then select **Back up now**. On a second device, sign in and select **Restore**. Confirmations protect existing backups and local data from accidental replacement. Each account has one snapshot of at most 200,000 JSON characters. This is manual backup, with no background sync or merging. Raw recordings and video frames stay off the server. Anyone using the same browser profile can see its local data after sign-out. Clear local data separately on shared devices.
 
-The Firebase project is rubycube-studio. Firestore Standard uses asia-southeast1 (Singapore). Email/password authentication and the rules in firestore.rules limit access to the authenticated user's own backup. No public collection listing is allowed. The hosted app loads public web configuration at runtime from Firebase Hosting. The standalone file and localhost retain offline storage. The separate unauthenticated FastAPI service remains local.
+The Firebase project is rubycube-studio. Firestore Standard uses asia-southeast1 (Singapore). Email/password authentication and the rules in firestore.rules limit access to the authenticated user's own backup. The daily leaderboard permits a public top-25 query. Signed-in participants can publish or withdraw their own self-reported scores. The hosted app loads public web configuration at runtime from Firebase Hosting. The standalone file and localhost retain offline storage. The separate unauthenticated FastAPI service remains local.
 
 ### Release checks
 
@@ -99,3 +99,7 @@ Use Learn to open the CFOP cross trainer. Timer supports optional live CFOP spli
 ## On-device AI video review
 
 In Analysis, choose an MP4 or WebM file or carry over a clip directly from Record. Analyze with AI samples up to the first three minutes using the MediaPipe Hand Landmarker. The model and WebAssembly load from the same site on first use. Use a hosted or localhost build for AI review. Video and audio never leave the browser. The report estimates visible activity, quiet sections and tracking gaps. Exact cube turns, TPS and CFOP splits still use manual annotations. The model source and attribution are in public/models/NOTICE.txt.
+
+## Solve reconstruction and training
+
+Open Analysis to record virtual moves, replay a reconstruction, inspect CFOP checkpoints and compare with a verified two-phase solution. A shareable replay opens without a RubyCube account. Algorithms saves known cases and preferred sequences. Learn includes a CFOP roadmap and finger-trick loops. Progress tracks milestones and UTC practice streaks.

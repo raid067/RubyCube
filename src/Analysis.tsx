@@ -1,16 +1,56 @@
 import { takeRecording } from "./recordedClip";
 import { AIVideoReview } from "./AIVideoReview";
 import { useState, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { Replay, TurnRecorder } from "./Replay";
+import { readReplay } from "./reconstruction";
+import { importSequence } from "./PracticeTools";
 import { clock, value, type Solve } from "./stats";
 import { useStudio, update } from "./store";
 import { advice, analyze, empty, phases, motionRanges } from "./report";
 export function Analysis() {
   const history = useStudio((s) => s.history);
   const [index, select] = useState(0);
+  const [params] = useSearchParams();
+  if (params.has("moves")) {
+    try {
+      const replay = readReplay(params);
+      return <Replay key={params.toString()} {...replay} />;
+    } catch {
+      return <p role="alert">Invalid replay link.</p>;
+    }
+  }
+  if (params.has("result")) {
+    const sequence = importSequence(params.toString()),
+      ms = Number(params.get("result")),
+      penalty = params.get("penalty");
+    if (
+      sequence === undefined ||
+      !Number.isSafeInteger(ms) ||
+      ms <= 0 ||
+      !["OK", "+2", "DNF"].includes(penalty || "")
+    )
+      return <p role="alert">Invalid result link.</p>;
+    return (
+      <section>
+        <h2>Shared solve</h2>
+        <p>
+          {penalty === "DNF"
+            ? "DNF"
+            : clock(ms + (penalty === "+2" ? 2000 : 0)) + " s"}{" "}
+          · {penalty}
+        </p>
+        <p className="notation">{sequence}</p>
+        <Link to={"/cube-lab?" + new URLSearchParams({ scramble: sequence })}>
+          Open scramble
+        </Link>
+      </section>
+    );
+  }
   if (!history.length)
     return (
       <section>
+        <TurnRecorder />
         <h2>No times yet</h2>
         <Link className="textlink" to="/timer">
           Log your first solve
@@ -19,6 +59,7 @@ export function Analysis() {
     );
   return (
     <>
+      <TurnRecorder />
       <select
         aria-label="Solve to review"
         value={index}
@@ -120,6 +161,7 @@ function ReviewForm({ s }: { s: Solve }) {
     try {
       const review = {
         ...r,
+        turnTimes: r.moves === old.moves ? old.turnTimes : undefined,
         ends: end.trim() ? end.trim().split(/\s+/).map(Number) : [],
         pauses: ranges.trim()
           ? ranges
@@ -147,6 +189,18 @@ function ReviewForm({ s }: { s: Solve }) {
     <>
       <section>
         <div className="eyebrow">Recorded time · {s.penalty}</div>
+        <Link
+          to={
+            "/analysis?" +
+            new URLSearchParams({
+              scramble: s.sequence,
+              result: String(Math.round(s.ms)),
+              penalty: s.penalty,
+            })
+          }
+        >
+          Shareable result link
+        </Link>
         <h1>
           {clock(value(s))} {s.penalty !== "DNF" && "s"}
         </h1>
@@ -172,7 +226,9 @@ function ReviewForm({ s }: { s: Solve }) {
         </p>
         {splits.length > 0 && (
           <>
-            <h2>CFOP timeline · manual</h2>
+            <h2>
+              CFOP timeline · {old.turnTimes ? "recorded turns" : "manual"}
+            </h2>
             {splits.map((n, i) => (
               <div className="my-3" key={i}>
                 {phases[i]} · {n.toFixed(2)} s
@@ -222,6 +278,15 @@ function ReviewForm({ s }: { s: Solve }) {
         )}
       </section>
       <section className="stack">
+        {old.moves && (
+          <Replay
+            key={old.moves}
+            sequence={s.sequence}
+            moves={old.moves}
+            ms={s.ms}
+            turnTimes={old.turnTimes}
+          />
+        )}
         <h2>Video review</h2>
         <small>
           Choose a clip starting at the first turn. Motion analysis plays the

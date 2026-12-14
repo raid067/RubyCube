@@ -15,6 +15,7 @@ const moves = text.refine((s) => {
 const positive = z.number().nonnegative();
 const review = z.object({
   moves,
+  turnTimes: z.array(positive).max(10000).optional(),
   ends: z.array(positive).max(3),
   pauses: z.array(z.tuple([positive, positive])),
   events: text,
@@ -46,6 +47,8 @@ const solve = z.object({
   review: review.optional(),
 });
 const schema = z.object({
+  known: z.array(text).optional(),
+  preferred: z.record(text, moves).optional(),
   history: z.array(solve),
   sequence: moves,
   inspection: z.boolean(),

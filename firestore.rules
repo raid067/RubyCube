@@ -12,6 +12,19 @@ service cloud.firestore {
         && data.savedAt == request.time
         && data.payload is string && data.payload.size() > 0 && data.payload.size() <= 200000;
     }
+    match /daily/{day}/scores/{uid} {
+      function validScore() {
+        let data = request.resource.data;
+        return day.matches('^[0-9]{5}$') && int(day) == int(request.time.toMillis() / 86400000)
+          && data.keys().hasOnly(['ms']) && data.ms is int
+          && data.ms > 0 && data.ms <= 86400000;
+      }
+      allow list: if request.query.limit != null && request.query.limit <= 25;
+      allow get: if owner(uid);
+      allow create: if owner(uid) && validScore();
+      allow update: if owner(uid) && validScore() && request.resource.data.ms <= resource.data.ms;
+      allow delete: if owner(uid);
+    }
     match /backups/{uid} {
       allow get, delete: if owner(uid);
       allow create, update: if owner(uid) && validBackup();

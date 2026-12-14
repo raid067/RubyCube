@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Milestones } from "./LearningTools";
 import { Link } from "react-router-dom";
 import { useStudio } from "./store";
 import { advice, analyze, empty, phases } from "./report";
@@ -124,6 +125,7 @@ export function Progress() {
   return (
     <>
       <section>
+        <Milestones />
         <h2>Progress filters</h2>
         <div className="flex gap-3 flex-wrap my-4">
           <input
