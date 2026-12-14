@@ -26,6 +26,11 @@ Open the local address printed by Vite. For a standalone build run `npm run buil
 
 For a containerized static frontend run `docker build -t rubycube .` and `docker run --rm -p 127.0.0.1:8080:80 rubycube`. Visit http://localhost:8080. The container does not start the Python API. Terminate TLS before using camera features on another device.
 
+## [Yellow top drills](https://rubycube-studio.web.app/#/learn?practice=top)
+
+Open Learn → Yellow top drills. Pick Line, L shape or Dot for cross practice, or Sune, Anti-Sune or Pi shape for corner orientation. Try manual turns, hide hints for recall, or follow the suggested moves. A case counts when the target is complete and the bottom two layers are restored. The practice cube starts from an inverse setup. Expand **Set up a real cube** to reproduce the case on your own puzzle.
+
+The header switch on Home, Cube lab, Learn, Algorithms and Settings changes between yellow and white on top. Keep green facing forward. Yellow top puts orange on the right. White top puts red on the right. Saved scans use the original white-top frame internally and are rotated when loaded. Camera classification, net colors and guide labels follow the selected orientation. New sessions default to yellow. Restoring a backup created before this feature selects white. To exercise the practice flow after building, run `node scripts/top-drills.mjs`.
 ## First solve
 
 1. Choose **Scan cube** to enter stickers by hand or enable the camera. Put the indicated center at the front and the indicated edge at the top. Fit the face in the guide and capture it. If needed, mark the outside corners clockwise from the top left. Select a color and tap any mistaken sticker. Review all faces, including high-confidence estimates.
@@ -35,7 +40,7 @@ For a containerized static frontend run `docker build -t rubycube .` and `docker
 
 ## Practice tools
 
-- **Cube lab** accepts space-separated URFDLB, MES, xyz, lowercase wide turns and Rw-style aliases. Use a prime to reverse or 2 for half turns. HTM ignores rotations, counts slices as two turns and wide moves as one. QTM doubles the cost of half turns. Facelets use URFDLB order. Read each face row by row with white up, green front and red right in the default orientation.
+- **Cube lab** accepts space-separated URFDLB, MES, xyz, lowercase wide turns and Rw-style aliases. Use a prime to reverse or 2 for half turns. HTM ignores rotations, counts slices as two turns and wide moves as one. QTM doubles the cost of half turns. Facelets use URFDLB order. Read each face row by row with yellow up, green front and orange right in the default orientation.
 - **Timer** starts on release after a 320 ms hold. Touch the timer or use Space outside other controls. Inspection starts on the first tap. Starting after 15 seconds adds two seconds and after 17 gives DNF. Stop with another press. Expand a result to change penalties. Random 20-turn scrambles are for practice. Averages trim the fastest and slowest 5% rounded up, with DNFs sorted last.
 - **Record** offers timer only, camera, and optional microphone. Pause excludes elapsed time. Record with consent. Export the video before saving metadata or leaving the page. Clips live in memory, capped at 150 MiB. Short captures may not produce a playable frame. Recording is not backed up to the cloud.
 - **Analysis** reads a local WebM or MP4 starting at the first move. The low-motion estimator uses sampled changes in the green channel. It does not identify turns. Confirm ranges manually in seconds, for example `2.1-2.8 7-8`. Add executed moves and cumulative cross, F2L and OLL end times. TPS uses raw execution seconds. Replay indicates whether a transcript solves the stored scramble. It cannot confirm a physical turn was made. Regrips, lockups and missed turns require manual review.
@@ -84,4 +89,3 @@ The browser test uses simulated camera input at 390 × 844. To use installed Goo
 | vendor | cubejs 1.3.2 cube and solver modules adapted to ES modules under the [upstream license](vendor/LICENSE) |
 
 Developer entry points include src/main.tsx, src/cube.ts, src/validation.ts, api.py and resources.py. Avoid committing local databases, environment files, recordings or exports.
-

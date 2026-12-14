@@ -38,6 +38,8 @@ const schema = z.object({
   sequence: moves,
   inspection: z.boolean(),
   blue: z.boolean(),
+  yellowTop: z.boolean().default(false),
+  drills: z.array(z.number().int().min(0).max(5)).default([]),
   session: text.default("Default"),
   scan: z.string().optional(),
   done: z.array(z.number().int().min(0).max(23)).default([]),

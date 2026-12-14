@@ -4,7 +4,7 @@ import WorkerClass from "./worker?worker&inline";
 import { useStudio } from "./store";
 import { apply, parse, counts, invert, faces } from "./cube";
 import { validate, verify } from "./validation";
-import { Viewer, palette } from "./Viewer";
+import { Viewer } from "./Viewer";
 import { Scene } from "./Scene";
 import {
   Play,
@@ -16,11 +16,14 @@ import {
 } from "lucide-react";
 
 const labels = ["top", "right", "front", "bottom", "left", "back"];
-const names = ["white", "red", "green", "yellow", "orange", "blue"];
+import { useOrientation, changeFrame } from "./orientation";
 export function Solve() {
+  const { colors: names, palette, yellow } = useOrientation();
   const sequence = useStudio((s) => s.sequence);
   const input = useLocation().state?.scan;
-  const [state, change] = useState<string>(() => input || apply(sequence));
+  const [state, change] = useState<string>(() =>
+    input ? changeFrame(input, yellow) : apply(sequence),
+  );
   const scan = useStudio((s) => s.scan);
   const [solution, set] = useState<string | null>(null);
   const [error, warn] = useState(""),
@@ -108,7 +111,7 @@ export function Solve() {
               {scan && (
                 <button
                   onClick={() => {
-                    change(scan);
+                    change(changeFrame(scan, yellow));
                     warn("");
                   }}
                 >
@@ -147,6 +150,7 @@ export function Guide({
   const navigate = useNavigate();
   const [start, stamp] = useState<number | null>(null),
     [duration, finish] = useState(0);
+  const { colors: names, palette } = useOrientation();
   const moves = parse(solution),
     total = moves.length;
   const [index, jump] = useState(0),

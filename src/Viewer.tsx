@@ -1,12 +1,5 @@
 import { faces } from "./cube";
-export const palette = [
-  "#f3f7ff",
-  "#ff334f",
-  "#10d99a",
-  "#ffda41",
-  "#ff8638",
-  "#347bff",
-];
+import { useOrientation } from "./orientation";
 export function Viewer({
   cube,
   hero = false,
@@ -14,10 +7,16 @@ export function Viewer({
   cube: string;
   hero?: boolean;
 }) {
+  const { palette, colors } = useOrientation();
   return (
     <div
       role="img"
-      aria-label={"Cube in URFDLB order " + cube}
+      aria-label={
+        "Cube in URFDLB order " +
+        cube +
+        ". Colors in order: " +
+        colors.join(", ")
+      }
       className={hero ? "iso" : "net"}
     >
       {Array.from(faces, (f, i) => (

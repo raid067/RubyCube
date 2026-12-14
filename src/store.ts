@@ -3,6 +3,8 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import { scramble } from "./cube";
 import type { Solve } from "./stats";
 type State = {
+  yellowTop: boolean;
+  drills?: number[];
   session?: string;
   done?: number[];
   attempts?: import("./training").Attempt[];
@@ -17,6 +19,7 @@ export const useStudio = create<State>()(
   persist(
     () => ({
       sequence: scramble(),
+      yellowTop: true as boolean,
       history: [] as Solve[],
       blue: false as boolean,
       inspection: false as boolean,

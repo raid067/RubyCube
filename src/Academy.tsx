@@ -1,3 +1,5 @@
+import { useSearchParams } from "react-router-dom";
+import { TopPractice } from "./TopPractice";
 import { useState, useEffect, useRef } from "react";
 import { apply, invert, parse, format } from "./cube";
 import { lessons } from "./lessons";
@@ -74,6 +76,26 @@ function Demo({ moves }: { moves: string }) {
   );
 }
 export function Learn() {
+  const [params, setParams] = useSearchParams();
+  const mode = params.get("practice") === "top";
+  const practice = (enabled: boolean) =>
+    setParams(enabled ? { practice: "top" } : {});
+  const yellow = useStudio((s) => s.yellowTop);
+  return (
+    <>
+      <div className="lessonModes">
+        <button aria-pressed={!mode} onClick={() => practice(false)}>
+          Lessons
+        </button>
+        <button aria-pressed={mode} onClick={() => practice(true)}>
+          {yellow ? "Yellow" : "White"} top drills
+        </button>
+      </div>
+      {mode ? <TopPractice /> : <LessonList />}
+    </>
+  );
+}
+function LessonList() {
   const done = useStudio((s) => s.done) || [];
   const [i, select] = useState(() =>
       Math.max(

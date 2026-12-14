@@ -313,6 +313,8 @@ function Preferences() {
                 history: [],
                 scan: undefined,
                 session: "Default",
+                yellowTop: true,
+                drills: [],
                 done: [],
                 attempts: [],
                 custom: [],
@@ -336,6 +338,7 @@ function App() {
     0,
     pages.findIndex((_, j) => url(j) === pathname),
   );
+  const yellow = useStudio((s) => s.yellowTop);
   const blue = useStudio((s) => s.blue),
     reduce = useReducedMotion();
   return (
@@ -366,9 +369,21 @@ function App() {
       <main>
         <header className="row">
           <h2>{i ? pages[i][0] : "Overview"}</h2>
-          <small className="flex gap-2 items-center">
-            <HardDrive size={16} /> Local first
-          </small>
+          {[0, 2, 8, 9, 10].includes(i) ? (
+            <button
+              className="orientation"
+              aria-label="Yellow top"
+              aria-pressed={yellow}
+              onClick={() => update({ yellowTop: !yellow })}
+            >
+              <i style={{ background: yellow ? "#ffda41" : "#f3f7ff" }} />
+              {yellow ? "Yellow" : "White"} top ⇄
+            </button>
+          ) : (
+            <small className="flex gap-2 items-center">
+              <HardDrive size={16} /> Local first
+            </small>
+          )}
         </header>
         <div id="warning" role="alert" />
         <motion.div

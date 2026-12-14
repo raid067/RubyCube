@@ -3,7 +3,7 @@ import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { slots, normals, faces } from "./cube";
-import { palette } from "./Viewer";
+import { useOrientation } from "./orientation";
 
 type Props = {
   state: string;
@@ -13,6 +13,7 @@ type Props = {
   fallback: () => void;
 };
 export function Scene({ state, next, transition, reset, fallback }: Props) {
+  const { palette } = useOrientation();
   const canvas = useRef<HTMLCanvasElement>(null);
   const update = useRef<(s: string, n: string, t: string) => void>(() => {});
   useEffect(() => {
@@ -121,10 +122,10 @@ export function Scene({ state, next, transition, reset, fallback }: Props) {
       renderer.dispose();
       [plastic, ...colors, ...lit, body, tile].forEach((m) => m.dispose());
     };
-  }, [reset]);
+  }, [reset, palette]);
   useEffect(
     () => update.current(state, next, transition),
-    [state, next, transition, reset],
+    [state, next, transition, reset, palette],
   );
   return (
     <canvas

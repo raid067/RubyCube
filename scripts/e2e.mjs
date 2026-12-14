@@ -2,17 +2,19 @@ import { chromium } from "playwright";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
 import { apply, faces } from "../src/cube.ts";
-const browser = await chromium.launch({
-  channel: process.env.CHROME_CHANNEL || undefined,
-  args: [
-    "--use-fake-device-for-media-stream",
-    "--use-fake-ui-for-media-stream",
-    "--enable-unsafe-swiftshader",
-    "--disable-background-timer-throttling",
-    "--disable-renderer-backgrounding",
-    "--disable-backgrounding-occluded-windows",
-  ],
-});
+const launch = () =>
+  chromium.launch({
+    channel: process.env.CHROME_CHANNEL || undefined,
+    args: [
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
+      "--enable-unsafe-swiftshader",
+      "--disable-background-timer-throttling",
+      "--disable-renderer-backgrounding",
+      "--disable-backgrounding-occluded-windows",
+    ],
+  });
+let browser = await launch();
 try {
   let page = await browser.newPage({
     viewport: { width: 390, height: 844 },
@@ -45,7 +47,7 @@ try {
   await click("Stop camera");
   await click("Reset face");
   const state = apply("R U");
-  const palette = ["white", "red", "green", "yellow", "orange", "blue"];
+  const palette = ["yellow", "orange", "green", "white", "red", "blue"];
   for (let f = 0; f < 6; f++) {
     await click(palette[f] + " face");
     for (let j = 0; j < 9; j++) {
@@ -63,7 +65,8 @@ try {
   await click("Save guided time");
   await page.getByText(/Replay verified/).waitFor();
   console.log("Manual scan, validation, solver, replay and analysis passed");
-  await page.close();
+  await browser.close();
+  browser = await launch();
   page = await browser.newPage({
     viewport: { width: 390, height: 844 },
     reducedMotion: "reduce",

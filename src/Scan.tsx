@@ -1,9 +1,10 @@
+import { useOrientation, changeFrame, colorLetter } from "./orientation";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { faces } from "./cube";
-import { palette, Viewer } from "./Viewer";
+import { Viewer } from "./Viewer";
 import { validate } from "./validation";
-import { colors, sample, locate, type Point } from "./vision";
+import { sample, locate, type Point } from "./vision";
 import { update } from "./store";
 const guide: Point[] = [
   [48, 48],
@@ -14,6 +15,7 @@ const guide: Point[] = [
 const blank = "?".repeat(54);
 type Reading = ReturnType<typeof sample>[number];
 export function Scan() {
+  const { colors, palette, yellow } = useOrientation();
   const [face, pick] = useState(0),
     [paint, choose] = useState(0),
     [past, save] = useState([blank]),
@@ -71,7 +73,10 @@ export function Scan() {
       const frame = canvas
         .current!.getContext("2d")!
         .getImageData(0, 0, 480, 480);
-      const result = sample(frame, points);
+      const result = sample(frame, points).map((r) => ({
+        ...r,
+        letter: colorLetter(r.letter, yellow),
+      }));
       replace(result.map((r) => r.letter).join(""));
       rate(result);
       const weak = result.findIndex((r) => r.confidence < 65);
@@ -125,8 +130,8 @@ export function Scan() {
   function confirmCube() {
     try {
       validate(state);
-      update({ scan: state });
-      navigate("/solve", { state: { scan: state } });
+      update({ scan: changeFrame(state, yellow) });
+      navigate("/solve", { state: { scan: changeFrame(state, yellow) } });
     } catch (e) {
       tell((e as Error).message);
     }
