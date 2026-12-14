@@ -1,3 +1,4 @@
+import { Record as Recorder } from "./Record";
 import { Scan } from "./Scan";
 import { Solve as SolvePage } from "./Solve";
 import { useState } from "react";
@@ -99,6 +100,9 @@ function Results({ limit = 50 }) {
             {clock(value(s))} {s.penalty === "OK" ? "" : s.penalty} ·{" "}
             {new Date(s.at).toLocaleString()}
           </summary>
+          <p>
+            {s.name} {s.tags} {s.notes}
+          </p>
           <p>{s.sequence}</p>
           <div className="row">
             <select
@@ -324,8 +328,8 @@ function App() {
         <nav>
           {pages.map(([name, Icon], j) => (
             <div key={name}>
-              {j === 6 && <small>Coming later</small>}
-              {j >= 6 && j < 10 ? (
+              {j === 7 && <small>Coming later</small>}
+              {j >= 7 && j < 10 ? (
                 <span>
                   <Icon />
                   {name}
@@ -369,6 +373,7 @@ function App() {
             </>,
             <SolvePage />,
             <Scan />,
+            <Recorder />,
           ][i] ?? <Preferences />}
         </motion.div>
       </main>

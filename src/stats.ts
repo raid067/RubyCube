@@ -1,4 +1,8 @@
 export type Solve = {
+  name?: string;
+  tags?: string;
+  notes?: string;
+  source?: string;
   ms: number;
   at: number;
   sequence: string;

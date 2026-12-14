@@ -528,3 +528,15 @@ button[aria-pressed="true"] {
   outline: 3px solid #78b8ff;
   outline-offset: 2px;
 }
+.preview {
+  width: 100%;
+  max-height: 50vh;
+  background: black;
+  border-radius: 16px;
+}
+input,
+select,
+form {
+  min-width: 0;
+  max-width: 100%;
+}
