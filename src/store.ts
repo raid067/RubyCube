@@ -6,6 +6,8 @@ type State = {
   yellowTop: boolean;
   drills?: number[];
   session?: string;
+  cfopSplits?: boolean;
+  timerFocus?: boolean;
   background?: string;
   sticker?: "rounded" | "square";
   contrast?: boolean;

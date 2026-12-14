@@ -5,8 +5,10 @@ import { faces } from "./cube";
 export function LabCube({
   cube,
   turn,
+  doubles = false,
 }: {
   cube: string;
+  doubles?: boolean;
   turn: (m: string) => void;
 }) {
   const [flat, set] = useState(false),
@@ -68,7 +70,7 @@ export function LabCube({
       </p>
       <div className="flex flex-wrap gap-2">
         {Array.from(faces)
-          .flatMap((f) => [f, f + "'"])
+          .flatMap((f) => (doubles ? [f, f + "'", f + "2"] : [f, f + "'"]))
           .map((m) => (
             <button key={m} onClick={() => move(m)}>
               {m}

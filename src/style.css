@@ -674,3 +674,14 @@ form {
 .caseDiagram .west {
   grid-area: 2/1;
 }
+.method-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.method-links a {
+  margin: 0;
+}
+.method-links a:hover {
+  color: white;
+}

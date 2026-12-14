@@ -1,6 +1,7 @@
+import { CrossPractice } from "./CrossPractice";
 import { MethodNotes } from "./MethodNotes";
 import { AlgorithmDetails } from "./AlgorithmDetails";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { TopPractice } from "./TopPractice";
 import { useState, useEffect, useRef } from "react";
 import { apply, invert, parse, format } from "./cube";
@@ -79,25 +80,43 @@ function Demo({ moves }: { moves: string }) {
 }
 export function Learn() {
   const [params, setParams] = useSearchParams();
-  const mode = params.get("practice") === "top";
-  const practice = (enabled: boolean) =>
-    setParams(enabled ? { practice: "top" } : {});
+  const mode = params.get("practice");
+  const practice = (panel?: string) =>
+    setParams(panel ? { practice: panel } : {});
   const yellow = useStudio((s) => s.yellowTop);
   return (
     <>
       <div className="lessonModes">
-        <button aria-pressed={!mode} onClick={() => practice(false)}>
+        <button aria-pressed={!mode} onClick={() => practice()}>
           Lessons
         </button>
-        <button aria-pressed={mode} onClick={() => practice(true)}>
+        <button aria-pressed={mode === "top"} onClick={() => practice("top")}>
           {yellow ? "Yellow" : "White"} top drills
         </button>
+        <button
+          aria-pressed={mode === "cross"}
+          onClick={() => practice("cross")}
+        >
+          CFOP cross
+        </button>
       </div>
-      {mode ? <TopPractice /> : <LessonList />}
+      {mode === "cross" ? (
+        <CrossPractice />
+      ) : mode === "top" ? (
+        <TopPractice />
+      ) : (
+        <LessonList />
+      )}
     </>
   );
 }
 function LessonList() {
+  const [query, setQuery] = useSearchParams();
+  const requested = Number(query.get("lesson"));
+  const valid =
+    requested >= 1 &&
+    requested <= lessons.length &&
+    Number.isInteger(requested);
   const done = useStudio((s) => s.done) || [];
   const [i, select] = useState(() =>
       Math.max(
@@ -106,16 +125,18 @@ function LessonList() {
       ),
     ),
     [answer, choose] = useState("");
+  const active = valid ? requested - 1 : i;
   const [title, body, moves, exercise, mistake, quiz, correct, wrong] =
-    lessons[i];
+    lessons[active];
   return (
     <>
       <div className="row">
         <select
           aria-label="Lesson"
-          value={i}
+          value={active}
           onChange={(e) => {
             select(+e.target.value);
+            setQuery({});
             choose("");
           }}
         >
@@ -128,27 +149,47 @@ function LessonList() {
         </select>
         <small>{done.length} / 24 completed</small>
       </div>
+      <nav aria-label="Solving methods" className="method-links">
+        {lessons.flatMap(([title], n) =>
+          ["CFOP", "Roux", "ZZ"].includes(title)
+            ? [
+                <Link
+                  className="btn"
+                  key={title}
+                  to={"/learn?lesson=" + (n + 1)}
+                  onClick={() => choose("")}
+                >
+                  {title}
+                </Link>,
+              ]
+            : [],
+        )}
+      </nav>
       <div className="split">
         <section>
           <div className="eyebrow">
-            {i < 10 ? "Beginner" : i < 21 ? "Intermediate" : "Advanced"} ·{" "}
-            {i < 10 ? 4 : 7} min
+            {active < 10
+              ? "Beginner"
+              : active < 21
+                ? "Intermediate"
+                : "Advanced"}{" "}
+            · {active < 10 ? 4 : 7} min
           </div>
           <h2 className="mt-3">{title}</h2>
           <p>{body}</p>
-          <MethodNotes lesson={i} />
+          <MethodNotes lesson={active} />
           <h2>Try it</h2>
           <p>{exercise}</p>
           <p>Watch out for this mistake — {mistake}</p>
           <h2>{quiz}</h2>
           <div className="flex gap-2 flex-wrap my-4">
-            {(i % 2 ? [wrong, correct] : [correct, wrong]).map((a) => (
+            {(active % 2 ? [wrong, correct] : [correct, wrong]).map((a) => (
               <button
                 key={a}
                 onClick={() => {
                   choose(a);
-                  if (a === correct && !done.includes(i))
-                    update({ done: [...done, i] });
+                  if (a === correct && !done.includes(active))
+                    update({ done: [...done, active] });
                 }}
               >
                 {a}
@@ -161,11 +202,12 @@ function LessonList() {
                 ? "Correct. Lesson complete."
                 : "Try again after watching the moves.")}
           </span>
-          {done.includes(i) && i < 23 && (
+          {done.includes(active) && active < 23 && (
             <button
               className="primary mt-4"
               onClick={() => {
-                select(i + 1);
+                select(active + 1);
+                setQuery({});
                 choose("");
               }}
             >
@@ -178,7 +220,7 @@ function LessonList() {
           <small>
             Start from the inverse setup and play through to solved.
           </small>
-          <Demo key={i} moves={moves} />
+          <Demo key={active} moves={moves} />
         </section>
       </div>
     </>

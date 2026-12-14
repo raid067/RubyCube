@@ -98,8 +98,8 @@ test("edit, time, save, manual entry", () => {
   vi.useRealTimers();
 });
 test.each([
-  [15500, "+2"],
-  [17500, "DNF"],
+  [14650, "+2"],
+  [16650, "DNF"],
 ] as const)("inspection %i", (ms, p) => {
   vi.useFakeTimers();
   useStudio.setState({ history: [], inspection: true });
@@ -124,4 +124,39 @@ test.each([
   expect(screen.getByText("0.00")).toBeTruthy();
   view.unmount();
   vi.useRealTimers();
+});
+
+test("timer saves CFOP timestamps captured during a solve", () => {
+  vi.useFakeTimers();
+  const reset = useStudio.getState();
+  useStudio.setState({
+    history: [],
+    inspection: false,
+    cfopSplits: true,
+    timerFocus: true,
+  });
+  const view = render(
+    <MemoryRouter initialEntries={["/timer"]}>
+      <App />
+    </MemoryRouter>,
+  );
+  try {
+    fireEvent.keyDown(document.body, { code: "Space" });
+    act(() => vi.advanceTimersByTime(400));
+    fireEvent.keyUp(document.body, { code: "Space" });
+    for (let i = 0; i < 3; i++) {
+      act(() => vi.advanceTimersByTime(500));
+      fireEvent.keyDown(document.body, { code: "KeyS" });
+    }
+    act(() => vi.advanceTimersByTime(500));
+    fireEvent.keyDown(document.body, { code: "Space" });
+    expect(useStudio.getState().history[0]).toMatchObject({
+      ms: 2000,
+      review: { method: "CFOP", ends: [0.5, 1, 1.5] },
+    });
+  } finally {
+    view.unmount();
+    useStudio.setState(reset, true);
+    vi.useRealTimers();
+  }
 });

@@ -1,12 +1,20 @@
+import { Viewer } from "./Viewer";
 import { useScramble } from "./PracticeTools";
-import { empty } from "./report";
+import { empty, phases } from "./report";
 import { useEffect, useRef, useState } from "react";
 import { clock, value, type Solve } from "./stats";
 import { useStudio, update } from "./store";
-import { scramble } from "./cube";
+import { scramble, apply } from "./cube";
 export function Timer() {
   const { generate, busy, error } = useScramble();
-  const { history, sequence, inspection, session = "Default" } = useStudio();
+  const {
+    history,
+    sequence,
+    inspection,
+    cfopSplits,
+    timerFocus,
+    session = "Default",
+  } = useStudio();
   const [tags, tag] = useState(""),
     [notes, note] = useState("");
   const sessionTimes = history
@@ -19,6 +27,8 @@ export function Timer() {
   const [phase, set] = useState<
     "ready" | "hold" | "armed" | "running" | "inspection" | "saved"
   >("ready");
+  const [splits, setSplits] = useState<number[]>([]);
+  const [showScramble, setShowScramble] = useState(false);
   const [elapsed, tick] = useState(0);
   const start = useRef(0),
     inspect = useRef<number | null>(null),
@@ -37,7 +47,8 @@ export function Timer() {
           review: {
             ...empty,
             session: session || "Default",
-            method: "Unspecified",
+            method: splits.length === 3 ? "CFOP" : "Unspecified",
+            ends: splits.length === 3 ? splits.map((ms) => ms / 1000) : [],
           },
         },
         ...history,
@@ -76,10 +87,11 @@ export function Timer() {
     if (phase === "hold")
       set(inspect.current !== null ? "inspection" : "ready");
     if (phase !== "armed") return;
+    setSplits([]);
     start.current = performance.now();
     const delay =
       inspect.current !== null ? start.current - inspect.current : 0;
-    penalty.current = delay > 17000 ? "DNF" : delay > 15000 ? "+2" : "OK";
+    penalty.current = delay >= 17000 ? "DNF" : delay >= 15000 ? "+2" : "OK";
     inspect.current = null;
     tick(0);
     set("running");
@@ -88,12 +100,38 @@ export function Timer() {
     if (phase !== "running" && inspect.current === null) return;
     const id = setInterval(
       () => tick(performance.now() - (inspect.current ?? start.current)),
-      16,
+      inspect.current === null ? 16 : 100,
     );
     return () => clearInterval(id);
   }, [phase]);
+  function split() {
+    if (phase === "running" && cfopSplits && splits.length < 3)
+      setSplits((list) =>
+        list.length >= 3
+          ? list
+          : [
+              ...list,
+              Math.max(
+                list.at(-1) ?? 0,
+                Math.floor(performance.now() - start.current),
+              ),
+            ],
+      );
+  }
   useEffect(() => {
     function key(e: KeyboardEvent) {
+      if (
+        e.code === "KeyS" &&
+        e.type === "keydown" &&
+        !e.repeat &&
+        !(e.target as HTMLElement).closest("input,select,textarea") &&
+        phase === "running" &&
+        cfopSplits
+      ) {
+        e.preventDefault();
+        split();
+        return;
+      }
       if (
         e.code !== "Space" ||
         (e.target as HTMLElement).closest("input,select,a,button:not(.pad)")
@@ -111,11 +149,18 @@ export function Timer() {
   });
   useEffect(() => () => clearTimeout(hold.current), []);
   return (
-    <section>
+    <section
+      className={timerFocus && phase === "running" ? "timer-focus" : undefined}
+    >
       <div className="eyebrow">
         {phase === "saved" ? "Saved · next scramble" : phase}
       </div>
-      <p className="notation">{sequence}</p>
+      {!(timerFocus && phase === "running") && (
+        <p className="notation">{sequence}</p>
+      )}
+      {showScramble && (phase === "ready" || phase === "saved") && (
+        <Viewer cube={apply(sequence)} />
+      )}
       {(phase === "ready" || phase === "saved") && (
         <button
           disabled={busy}
@@ -148,16 +193,18 @@ export function Timer() {
       >
         <strong>
           {inspect.current !== null
-            ? elapsed > 17000
+            ? elapsed >= 17000
               ? "DNF"
-              : elapsed > 15000
+              : elapsed >= 15000
                 ? "+2"
                 : Math.ceil(15 - elapsed / 1000)
             : phase === "saved"
               ? history.length
                 ? clock(value(history[0]))
                 : "0.00"
-              : clock(elapsed)}
+              : timerFocus && phase === "running"
+                ? "Solving"
+                : clock(elapsed)}
         </strong>
         {phase === "running"
           ? "Tap or press Space to stop"
@@ -169,6 +216,47 @@ export function Timer() {
                 ? "Tap or press Space for inspection"
                 : "Hold here or hold Space until green"}
       </button>
+      <div className="flex gap-3 flex-wrap items-center">
+        {inspect.current !== null && (
+          <span role="status">
+            {elapsed >= 12000
+              ? "12 seconds elapsed"
+              : elapsed >= 8000
+                ? "8 seconds elapsed"
+                : ""}
+          </span>
+        )}
+        {phase === "running" && cfopSplits && (
+          <button disabled={splits.length === 3} onClick={split}>
+            {splits.length === 3
+              ? "Splits recorded"
+              : "Mark " + phases[splits.length] + " · S"}
+          </button>
+        )}
+      </div>
+      {(phase === "ready" || phase === "saved") && (
+        <div className="flex gap-3 flex-wrap items-center mb-4">
+          <button onClick={() => setShowScramble(!showScramble)}>
+            {showScramble ? "Hide scramble preview" : "Preview scramble"}
+          </button>
+          <label>
+            <input
+              type="checkbox"
+              checked={!!cfopSplits}
+              onChange={(e) => update({ cfopSplits: e.target.checked })}
+            />{" "}
+            CFOP splits
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={!!timerFocus}
+              onChange={(e) => update({ timerFocus: e.target.checked })}
+            />{" "}
+            Hide time while solving
+          </label>
+        </div>
+      )}
       {(phase === "ready" || phase === "saved") && (
         <div className="row">
           <label>
@@ -216,10 +304,21 @@ export function Timer() {
               <input
                 className="w-full"
                 maxLength={64}
+                list="timer-sessions"
                 value={session}
                 onChange={(e) => update({ session: e.target.value })}
               />
             </label>
+            <datalist id="timer-sessions">
+              {Array.from(
+                new Set([
+                  "Default",
+                  ...history.map((s) => s.review?.session || "Default"),
+                ]),
+              ).map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
             <label>
               Tags
               <input

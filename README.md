@@ -92,3 +92,6 @@ The browser test uses simulated camera input at 390 × 844. To use installed Goo
 
 Developer entry points include src/main.tsx, src/cube.ts, src/validation.ts, api.py and resources.py. Avoid committing local databases, environment files, recordings or exports.
 
+## Practice upgrades
+
+Use Learn to open the CFOP cross trainer. Timer supports optional live CFOP splits with S or the on-screen button, a scramble preview and hidden running time. Open Settings to import a csTimer file locally. The public report links to these features.

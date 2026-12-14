@@ -37,6 +37,8 @@ const schema = z.object({
   history: z.array(solve),
   sequence: moves,
   inspection: z.boolean(),
+  cfopSplits: z.boolean().optional(),
+  timerFocus: z.boolean().optional(),
   blue: z.boolean(),
   background: z
     .string()

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import WorkerClass from "./worker?worker&inline";
 import { apply, format, parse } from "./cube";
 import { useStudio, update } from "./store";
@@ -37,15 +37,37 @@ export function useScramble() {
   return { generate, busy, error };
 }
 export function Daily() {
-  const day = new Date().toISOString().slice(0, 10);
+  const [params] = useSearchParams();
+  const publicResult = params.get("result");
+  const shared =
+    /^\d{4}-\d{2}-\d{2}$/.test(params.get("day") || "") &&
+    publicResult !== null &&
+    /^\d{1,8}$/.test(publicResult) &&
+    Number(publicResult) > 0;
+  const day = shared
+    ? params.get("day")!
+    : new Date().toISOString().slice(0, 10);
   const [sequence, set] = useState("");
   const { generate, busy, error } = useScramble();
   const past = useStudio((s) => s.history).filter(
-    (s) => s.at >= Date.parse(day + "T00:00:00Z") && s.sequence === sequence,
+    (s) =>
+      s.at >= Date.parse(day + "T00:00:00Z") &&
+      s.sequence === sequence &&
+      !!sequence,
   );
+  const best = past.length ? Math.min(...past.map(value)) : Infinity;
+  const [copied, confirmCopy] = useState(false);
+  const link = new URL(location.href);
+  link.hash = "/?day=" + day + "&result=" + Math.round(best);
   return (
     <section className="stack">
       <h2>Daily challenge</h2>
+      {shared && (
+        <p>
+          Shared practice result · {clock(Number(publicResult))} s. Try the same
+          scramble to compare.
+        </p>
+      )}
       <p>{day} UTC · Everyone gets the same scramble today.</p>
       {!sequence ? (
         <button disabled={busy} onClick={() => generate(set, day)}>
@@ -65,6 +87,20 @@ export function Daily() {
             </Link>
             <Share sequence={sequence} />
           </div>
+          {Number.isFinite(best) && (
+            <button
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(link.href);
+                  confirmCopy(true);
+                } catch {
+                  confirmCopy(false);
+                }
+              }}
+            >
+              {copied ? "Result copied" : "Copy best result link"}
+            </button>
+          )}
           <small>
             {past.length} attempts on this device · Best{" "}
             {clock(past.length ? Math.min(...past.map(value)) : undefined)}

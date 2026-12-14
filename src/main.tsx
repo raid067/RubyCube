@@ -1,3 +1,4 @@
+import { CsTimerImport } from "./CsTimerImport";
 import {
   Daily,
   Share,
@@ -381,6 +382,8 @@ function Preferences() {
                 contrast: false,
                 sticker: undefined,
                 inspection: false,
+                cfopSplits: false,
+                timerFocus: false,
                 sequence: scramble(),
               });
           }}
@@ -388,6 +391,7 @@ function Preferences() {
           Erase local data
         </button>
       </div>
+      <CsTimerImport />
       <Cloud />
       <a className="textlink" href="/feature-report.html">
         Public feature report
