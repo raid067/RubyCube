@@ -6,7 +6,7 @@ import { useStudio } from "./store";
 import { apply, parse, counts, invert, faces } from "./cube";
 import { validate, verify } from "./validation";
 import { Viewer } from "./Viewer";
-import { Scene } from "./Scene";
+import { Scene } from "./LazyScene";
 import {
   Play,
   Pause,

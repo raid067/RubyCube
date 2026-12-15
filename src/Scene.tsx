@@ -25,7 +25,8 @@ export function Scene({
   onTurn,
   duration = 480,
 }: Props) {
-  const { sticker, contrast } = useStudio();
+  const sticker = useStudio((s) => s.sticker),
+    contrast = useStudio((s) => s.contrast);
   const { palette } = useOrientation();
   const canvas = useRef<HTMLCanvasElement>(null);
   const handler = useRef(onTurn);

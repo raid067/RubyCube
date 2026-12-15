@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Scene } from "./Scene";
+import { Scene } from "./LazyScene";
 import { Viewer } from "./Viewer";
 import { faces } from "./cube";
 export function LabCube({

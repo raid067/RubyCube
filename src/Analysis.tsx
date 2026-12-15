@@ -1,4 +1,7 @@
 import { takeRecording } from "./recordedClip";
+import { CameraTurns } from "./CameraTurns";
+import { ImportRecording } from "./ImportRecording";
+import { reconstruct } from "./reconstruction";
 import { AIVideoReview } from "./AIVideoReview";
 import { useState, useEffect, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -50,6 +53,7 @@ export function Analysis() {
   if (!history.length)
     return (
       <section>
+        <ImportRecording onImport={() => select(0)} />
         <TurnRecorder />
         <h2>No times yet</h2>
         <Link className="textlink" to="/timer">
@@ -59,6 +63,7 @@ export function Analysis() {
     );
   return (
     <>
+      <ImportRecording onImport={() => select(0)} />
       <TurnRecorder />
       <select
         aria-label="Solve to review"
@@ -161,7 +166,7 @@ function ReviewForm({ s }: { s: Solve }) {
     try {
       const review = {
         ...r,
-        turnTimes: r.moves === old.moves ? old.turnTimes : undefined,
+        turnTimes: r.turnTimes,
         ends: end.trim() ? end.trim().split(/\s+/).map(Number) : [],
         pauses: ranges.trim()
           ? ranges
@@ -332,6 +337,28 @@ function ReviewForm({ s }: { s: Solve }) {
             </button>
           </>
         )}
+        {url && (
+          <CameraTurns
+            key={url}
+            player={player}
+            url={url}
+            sequence={s.sequence}
+            seconds={s.ms / 1000}
+            accept={(turns) => {
+              const moves = turns.map((t) => t.move).join(" "),
+                turnTimes = turns.map((t) => t.ms),
+                model = reconstruct(s.sequence, moves);
+              edit({ ...r, moves, turnTimes });
+              flag(false);
+              if (model.complete)
+                input(
+                  model.boundaries
+                    .map((i) => (turnTimes[i - 1] || 0) / 1000)
+                    .join(" "),
+                );
+            }}
+          />
+        )}
         <div role="status">{result}</div>
         <AIVideoReview
           key={url}
@@ -362,7 +389,13 @@ function ReviewForm({ s }: { s: Solve }) {
                 <input
                   className="w-full"
                   value={r[key]}
-                  onChange={(e) => edit({ ...r, [key]: e.target.value })}
+                  onChange={(e) =>
+                    edit({
+                      ...r,
+                      [key]: e.target.value,
+                      turnTimes: key === "moves" ? undefined : r.turnTimes,
+                    })
+                  }
                 />
               </label>
             ),

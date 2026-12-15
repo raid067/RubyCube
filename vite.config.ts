@@ -23,7 +23,13 @@ const localVision = {
     );
   },
 };
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  build: mode === "hosted" ? { outDir: "dist-hosted" } : {},
   optimizeDeps: { exclude: ["@mediapipe/tasks-vision"] },
-  plugins: [localVision, react(), tailwind(), viteSingleFile()],
-});
+  plugins: [
+    localVision,
+    react(),
+    tailwind(),
+    ...(mode === "hosted" ? [] : [viteSingleFile()]),
+  ],
+}));

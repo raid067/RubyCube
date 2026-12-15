@@ -103,3 +103,11 @@ In Analysis, choose an MP4 or WebM file or carry over a clip directly from Recor
 ## Solve reconstruction and training
 
 Open Analysis to record virtual moves, replay a reconstruction, inspect CFOP checkpoints and compare with a verified two-phase solution. A shareable replay opens without a RubyCube account. Algorithms saves known cases and preferred sequences. Learn includes a CFOP roadmap and finger-trick loops. Progress tracks milestones and UTC practice streaks.
+
+### Reconstructing a camera recording
+
+In Analysis, import an MP4 or WebM with its starting scramble and solve duration. Pause on the scrambled cube, select **Use current frame as start**, then mark the seven corners in the diagram. Track turns and use the timestamps to inspect individual moves. Correct missing or incorrect turns at the playhead before saving annotations. A sequence that reaches solved also produces CFOP checkpoints.
+
+This experimental local tracker samples the top, front and right faces, compares their sticker colors with legal face turns and cube rotations, and requires two consistent observations. Use an unmirrored, steady camera with all six colors visible in the initial scramble. Fast turning, glare, hand occlusion and cube translation can interrupt reconstruction. Inspect the full clip even when a candidate sequence reaches solved.
+
+The browser regression test uses a generated VP8 clip with six known moves in scripts/fixtures. Run node scripts/check-camera-turns.mjs after building. The hosted bundle loads the 3D renderer, Firebase and AI video code on demand. Firebase serves dist-hosted; dist/index.html remains the standalone edition.

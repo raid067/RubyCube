@@ -7,7 +7,8 @@ import {
   useScramble,
 } from "./PracticeTools";
 import { LabCube } from "./LabCube";
-import { Cloud } from "./Cloud";
+import { lazy, Suspense } from "react";
+const Cloud = lazy(() => import("./Cloud").then((m) => ({ default: m.Cloud })));
 import { Learn, Trainer } from "./Academy";
 import { Progress, Coach } from "./Progress";
 import { Analysis } from "./Analysis";
@@ -17,7 +18,7 @@ import { Solve as SolvePage } from "./Solve";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter, Link, NavLink, useLocation } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
+
 import {
   Box,
   Boxes,
@@ -392,7 +393,9 @@ function Preferences() {
         </button>
       </div>
       <CsTimerImport />
-      <Cloud />
+      <Suspense fallback={<p>Loading account settings…</p>}>
+        <Cloud />
+      </Suspense>
       <a className="textlink" href="/feature-report.html">
         Public feature report
       </a>
@@ -406,10 +409,10 @@ function App() {
     0,
     pages.findIndex((_, j) => url(j) === pathname),
   );
-  const { background, sticker } = useStudio();
+  const background = useStudio((s) => s.background),
+    sticker = useStudio((s) => s.sticker);
   const yellow = useStudio((s) => s.yellowTop);
-  const blue = useStudio((s) => s.blue),
-    reduce = useReducedMotion();
+  const blue = useStudio((s) => s.blue);
   return (
     <div
       data-sticker={sticker}
@@ -459,12 +462,7 @@ function App() {
           )}
         </header>
         <div id="warning" role="alert" />
-        <motion.div
-          className="stack"
-          key={i}
-          initial={reduce ? false : { opacity: 0, y: 5 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
+        <div className="stack" key={i}>
           {[
             <Home />,
             <>
@@ -485,7 +483,7 @@ function App() {
             <Learn />,
             <Trainer />,
           ][i] ?? <Preferences />}
-        </motion.div>
+        </div>
       </main>
     </div>
   );

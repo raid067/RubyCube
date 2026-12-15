@@ -16,6 +16,7 @@ export function Record() {
     [notes, note] = useState(""),
     [tags, tag] = useState(""),
     [error, warn] = useState("");
+  const [facing, setFacing] = useState("environment");
   const clipBlob = useRef<Blob | undefined>(undefined);
   const el = useRef<HTMLVideoElement>(null),
     rec = useRef<MediaRecorder | null>(null),
@@ -65,7 +66,12 @@ export function Record() {
     try {
       if (camera) {
         media = await navigator.mediaDevices.getUserMedia({
-          video: true,
+          video: {
+            facingMode: { ideal: facing },
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+            frameRate: { ideal: 30 },
+          },
           audio: mic,
         });
         if (!el.current) {
@@ -222,6 +228,18 @@ export function Record() {
             </label>
             {camera && (
               <label>
+                Camera{" "}
+                <select
+                  value={facing}
+                  onChange={(e) => setFacing(e.target.value)}
+                >
+                  <option value="environment">Rear camera</option>
+                  <option value="user">Front camera or webcam</option>
+                </select>
+              </label>
+            )}
+            {camera && (
+              <label>
                 <input
                   type="checkbox"
                   checked={mic}
@@ -237,6 +255,12 @@ export function Record() {
             stays in memory until you leave the review. Download it to keep a
             copy.
           </p>
+          {camera && (
+            <p>
+              For turn tracking, hold the scrambled cube still briefly with its
+              top, front and right faces visible before the first turn.
+            </p>
+          )}
           <button className="primary" onClick={start}>
             {camera ? "Allow and start recording" : "Start timer only"}
           </button>

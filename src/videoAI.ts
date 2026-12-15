@@ -86,7 +86,8 @@ export async function analyzeVideo(
     const step = Math.max(0.125, duration / 360);
     video.playbackRate = 2;
     await video.play();
-    let last = -step;
+    let last = -step,
+      lastPercent = -1;
     while (!video.ended && video.currentTime < duration) {
       signal.throwIfAborted();
       const time = video.currentTime;
@@ -104,11 +105,19 @@ export async function analyzeVideo(
             }));
         });
         samples.push({ at: time, hands });
-        progress(Math.min(99, Math.round((100 * time) / duration)));
+        const percent = Math.min(99, Math.round((100 * time) / duration));
+        if (percent !== lastPercent) {
+          progress(percent);
+          lastPercent = percent;
+        }
       }
       if (video.paused || video.error)
         throw Error("Video playback stopped before the review finished.");
-      await new Promise((resolve) => setTimeout(resolve, 30));
+      const untilSample =
+        ((last + step - video.currentTime) * 1000) / video.playbackRate;
+      await new Promise((resolve) =>
+        setTimeout(resolve, Math.max(12, Math.min(120, untilSample))),
+      );
     }
     if (!samples.length)
       throw Error("The clip ended before the model could sample it.");

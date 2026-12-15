@@ -11,7 +11,7 @@ import { Viewer } from "./Viewer";
 import { useStudio, update } from "./store";
 import { library, mastery } from "./training";
 import { clock } from "./stats";
-import { Scene } from "./Scene";
+import { Scene } from "./LazyScene";
 function Demo({ moves }: { moves: string }) {
   const [index, step] = useState(0),
     [playing, play] = useState(false),

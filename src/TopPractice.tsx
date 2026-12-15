@@ -2,7 +2,7 @@ import { useState } from "react";
 import { apply, invert, parse } from "./cube";
 import { useOrientation } from "./orientation";
 import { drills, setup, goal } from "./drills";
-import { Scene } from "./Scene";
+import { Scene } from "./LazyScene";
 import { Viewer } from "./Viewer";
 import { useStudio, update } from "./store";
 import { RotateCcw, Undo2, ChevronRight } from "lucide-react";

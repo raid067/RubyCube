@@ -5,7 +5,7 @@
   "scripts": {
     "test": "vitest run",
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc && vite build && vite build --mode hosted",
     "e2e": "node scripts/e2e.mjs",
     "cases": "node scripts/cases.mjs",
     "prebuild": "node scripts/vision-assets.mjs",
